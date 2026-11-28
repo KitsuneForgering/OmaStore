@@ -21,7 +21,10 @@ mkdir -p "$XDG_RUNTIME_DIR" "$prefix/bin" "$fixture/elsewhere" \
   "$prefix/share/omastore/omarchy" "$prefix/share/omastore/skills/omastore-check"
 printf '#!/bin/bash\nexit 0\n' > "$prefix/share/omastore/omarchy/omastore.hook"
 printf -- '---\nname: omastore-check\n---\n' > "$prefix/share/omastore/skills/omastore-check/SKILL.md"
-sleep=$(command -v sleep)
+# The fake daemons are copies of the shell under another name. A copy of sleep
+# does not work where coreutils is one multicall binary (Ubuntu 26.04).
+shell=$(command -v sh)
+idle='while :; do sleep 1; done'
 fail() { echo "post-install: $*" >&2; echo "$out" >&2; exit 1; }
 running() { readlink "/proc/$1/exe" >/dev/null 2>&1; } # a zombie has no exe
 
@@ -33,7 +36,7 @@ mkdir -p "$self/0.2.0/bin" "$HOME/.local/bin" "$XDG_DATA_HOME/applications" \
 : > "$self/.managed"
 : > "$XDG_DATA_HOME/omastore/omastore.db"
 for name in omastore omastored omastore-gui; do
-  cp "$sleep" "$self/0.2.0/bin/$name"
+  cp "$shell" "$self/0.2.0/bin/$name"
   ln -s "$self/0.2.0/bin/$name" "$HOME/.local/bin/$name"
 done
 printf '[Desktop Entry]\nExec="%s"\n' "$HOME/.local/bin/omastore-gui" > "$XDG_DATA_HOME/applications/omastore.desktop"
@@ -41,15 +44,15 @@ hook="$HOME/.config/omarchy/hooks/post-update.d/omastore.hook"
 printf '#!/bin/bash\n# omastore-managed\n' > "$hook"
 printf 'old\n' > "$HOME/.claude/skills/omastore-check/SKILL.md"
 : > "$HOME/.claude/skills/omastore-check/.omastore-managed"
-"$self/0.2.0/bin/omastored" 60 & user_daemon=$!
+"$self/0.2.0/bin/omastored" -c "$idle" & user_daemon=$!
 # The old system daemon, about to be replaced, and a daemon from elsewhere.
-cp "$sleep" "$prefix/bin/omastored"
-cp "$sleep" "$fixture/elsewhere/omastored"
-"$prefix/bin/omastored" 60 & old=$!
-"$fixture/elsewhere/omastored" 60 & other=$!
+cp "$shell" "$prefix/bin/omastored"
+cp "$shell" "$fixture/elsewhere/omastored"
+"$prefix/bin/omastored" -c "$idle" & old=$!
+"$fixture/elsewhere/omastored" -c "$idle" & other=$!
 bg_pids="$user_daemon $old $other"
 sleep 0.2
-install -m755 "$sleep" "$prefix/bin/omastored" # make install replaces the binary
+install -m755 "$shell" "$prefix/bin/omastored" # make install replaces the binary
 
 out=$(sh "$project/packaging/post-install.sh" "$prefix/bin" "$prefix/share" 2>&1)
 
