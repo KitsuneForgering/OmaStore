@@ -6,6 +6,8 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-28
+
 ### Added
 
 - Linux aarch64 releases (for example Omarchy on Apple Silicon), accepted by
@@ -380,7 +382,8 @@ First public release.
 - `install.sh`, `omastore-bin` PKGBUILD, reproducible release tarball with
   build provenance attestation, and optional systemd socket and daily timer.
 
-[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.5.3...v0.6.0
