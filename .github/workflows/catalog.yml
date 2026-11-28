@@ -38,6 +38,10 @@ jobs:
           # omastore.toml; the workflow token covers topics and seeds.
           GITHUB_TOKEN: ${{ secrets.CATALOG_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
+          # The runner starts with an empty catalog, so the first run only
+          # restores the published snapshot; the second discovers new apps and
+          # rechecks the restored ones. With one run the catalog never changed.
+          ./bin/omastore index
           ./bin/omastore index
           ./bin/omastore export-catalog catalog.json
 

@@ -6,6 +6,11 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The published catalog snapshot is refreshed again: the daily workflow only
+  restored the previous snapshot, so new apps and releases never appeared in it.
+
 ### Security
 
 - Release builds use Go 1.27.4 and updated modules, replacing Go 1.26.1 and
