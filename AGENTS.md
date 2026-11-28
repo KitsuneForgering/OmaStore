@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This file guides Claude Code (claude.ai/code) when working in this repository.
 

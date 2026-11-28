@@ -59,13 +59,16 @@ catches a silent drift.
 
 The aarch64 tarball is built on an ARM runner in a Debian trixie container
 (Arch Linux publishes no aarch64 image), with a Qt floor of 6.8
-(`scripts/debian-build-deps.sh`).
+(`scripts/debian-build-deps.sh`). The workflows pin that image by digest, and
+its packages come from the Debian snapshot the image records, so updating the
+digest updates both. GitHub Actions are pinned by commit SHA; Dependabot
+updates the pins.
 
 ## How the code is organized
 
 The Go daemon (`backend/`) holds all the logic; the Qt interface (`frontend/`)
 only presents it and never touches the network. They talk JSON-RPC over a Unix
-socket, documented in [`docs/ipc.md`](docs/ipc.md). [`CLAUDE.md`](CLAUDE.md)
+socket, documented in [`docs/ipc.md`](docs/ipc.md). [`AGENTS.md`](AGENTS.md)
 describes the architecture, the indexing pipeline and the installation rules
 in detail; read it before a larger change.
 
@@ -105,15 +108,16 @@ Contributions are released under the [MIT license](LICENSE).
 
 ## Cutting a release
 
-The **Release** workflow publishes everything: the reproducible tarball, its
-`.sha256`, the `omastore-bin` PKGBUILD and the provenance attestation. It runs
-on a tag push, so the release *is* the tag:
+The **Release** workflow publishes everything: the reproducible x86_64 and
+aarch64 tarballs, their `.sha256` files, `install.sh`, the `omastore-bin`
+PKGBUILD and the provenance attestation. It runs on a tag push, so the release
+*is* the tag:
 
 ```sh
 make check && make test      # the workflow runs them again
 git tag v1.2.3 && git push origin v1.2.3
 gh run watch                 # the Release workflow
-gh release view v1.2.3 --json assets   # the four assets must be there
+gh release view v1.2.3 --json assets   # the six assets must be there
 ```
 
 Never create the release by hand (`gh release create`): published before the
