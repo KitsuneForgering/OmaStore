@@ -133,12 +133,16 @@ fi
 
 # Installing over a running older OmaStore of this session closes it: its
 # daemon would keep the socket. Another session's OmaStore is left alone.
+# The fake daemons are copies of the shell under another name. A copy of sleep
+# does not work where coreutils is one multicall binary (Ubuntu 26.04).
+shell=$(command -v sh)
+idle='while :; do sleep 1; done'
 mkdir -p "$root/1.2.2/bin" "$fixture/other-session"
-cp "$(command -v sleep)" "$root/1.2.2/bin/omastored"
-"$root/1.2.2/bin/omastored" 60 &
+cp "$shell" "$root/1.2.2/bin/omastored"
+"$root/1.2.2/bin/omastored" -c "$idle" &
 old_daemon=$!
-cp "$(command -v sleep)" "$fixture/other-session/omastored"
-XDG_RUNTIME_DIR="$fixture/other-run" "$fixture/other-session/omastored" 60 &
+cp "$shell" "$fixture/other-session/omastored"
+XDG_RUNTIME_DIR="$fixture/other-run" "$fixture/other-session/omastored" -c "$idle" &
 other_session=$!
 bg_pids="$bg_pids $old_daemon $other_session"
 sleep 0.2
@@ -166,20 +170,20 @@ sh "$project/packaging/install.sh" > /dev/null
 # the catalog, the apps installed through OmaStore and files it does not own.
 mkdir -p "$XDG_DATA_HOME/omastore/apps/acme__app" "$XDG_CACHE_HOME/omastore/repos"
 : > "$XDG_DATA_HOME/omastore/omastore.db"
-cp "$(command -v sleep)" "$root/1.2.3/bin/omastored"
-"$root/1.2.3/bin/omastored" 60 &
+cp "$shell" "$root/1.2.3/bin/omastored"
+"$root/1.2.3/bin/omastored" -c "$idle" &
 daemon=$!
 bg_pids="$bg_pids $daemon"
 # A development daemon in $HOME whose binary was already replaced on disk.
 mkdir -p "$HOME/src/bin" "$fixture/outside"
-cp "$(command -v sleep)" "$HOME/src/bin/omastored"
-"$HOME/src/bin/omastored" 60 &
+cp "$shell" "$HOME/src/bin/omastored"
+"$HOME/src/bin/omastored" -c "$idle" &
 dev_daemon=$!
 bg_pids="$bg_pids $dev_daemon"
 rm "$HOME/src/bin/omastored"
 # Someone else's omastored outside $HOME is left alone.
-cp "$(command -v sleep)" "$fixture/outside/omastored"
-"$fixture/outside/omastored" 60 &
+cp "$shell" "$fixture/outside/omastored"
+"$fixture/outside/omastored" -c "$idle" &
 outside=$!
 bg_pids="$bg_pids $outside"
 cat > "$fixture/mock-bin/systemctl" <<'MOCK'
