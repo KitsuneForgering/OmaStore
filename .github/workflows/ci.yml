@@ -4,8 +4,10 @@ on:
   push:
   pull_request:
 
+# The jobs named backend, frontend and aarch64 are the checks master requires.
 jobs:
-  backend:
+  # --- x86_64 backend -------------------------------------------------------
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -13,12 +15,57 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
-      - run: make check
-      # Without -race the timing changes, and it has already exposed bugs that -race hid.
-      - run: make test-backend TESTFLAGS='-count=1 ./...'
-      - run: make backend
+      - run: make fmt-check vet
+
+  # Without -race the timing changes, and it has already exposed bugs that -race hid.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: race
+            flags: -race ./...
+          - name: no race
+            flags: -count=1 ./...
+    name: test (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: make test-backend TESTFLAGS="$FLAGS"
+        env:
+          FLAGS: ${{ matrix.flags }}
+
+  installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make test-installer
+
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
       - run: make test-skills
 
+  backend:
+    needs: [lint, test, installer, skills]
+    # Runs even when a needed job fails: a skipped required check would pass.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$FAILED" = false
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+
+  # --- x86_64 interface ------------------------------------------------------
   frontend:
     runs-on: ubuntu-latest
     # Same pinned Arch snapshot as the release build (see release.yml): Qt 6.10,
@@ -33,8 +80,9 @@ jobs:
       - run: make test-frontend
       - run: make check-qt-floor GUI_BIN=frontend/build/omastore-gui
 
+  # --- aarch64 --------------------------------------------------------------
   # The aarch64 release build, so that it breaks here and not on a tag.
-  aarch64:
+  aarch64-test:
     runs-on: ubuntu-24.04-arm
     container:
       image: golang:1.27.4-trixie@sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee
@@ -48,8 +96,31 @@ jobs:
           chown -R builder "$GITHUB_WORKSPACE"
       - name: Backend and installer tests
         run: su builder -c "PATH=$PATH make check"
+
+  aarch64-build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: golang:1.27.4-trixie@sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/debian-build-deps.sh
+      - name: Build user
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd -m builder
+          chown -R builder "$GITHUB_WORKSPACE"
       - name: Tarball and frontend tests
         run: |
           su builder -c "PATH=$PATH make dist VERSION=v0.0.0-ci"
           su builder -c "QT_QPA_PLATFORM=offscreen ctest --test-dir frontend/build-release --output-on-failure"
       - run: make check-qt-floor QT_FLOOR=6.8
+
+  aarch64:
+    needs: [aarch64-test, aarch64-build]
+    # Runs even when a needed job fails: a skipped required check would pass.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$FAILED" = false
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}

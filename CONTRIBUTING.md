@@ -120,6 +120,10 @@ gh run watch                 # the Release workflow
 gh release view v1.2.3 --json assets   # the six assets must be there
 ```
 
+To rehearse a change to the workflow without releasing anything, run it by
+hand (`gh workflow run release.yml`): it builds and packages both
+architectures, and attests and uploads nothing to a release.
+
 Never create the release by hand (`gh release create`): published before the
 workflow, it advertises itself as the latest release with no tarball, and
 `install.sh` and `omastore self-update` fail on it until the workflow catches
