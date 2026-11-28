@@ -32,3 +32,24 @@ jobs:
       - uses: actions/checkout@v7
       - run: make test-frontend
       - run: make check-qt-floor GUI_BIN=frontend/build/omastore-gui
+
+  # The aarch64 release build, so that it breaks here and not on a tag.
+  aarch64:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: golang:1.27.4-trixie
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh scripts/debian-build-deps.sh
+      - name: Build user
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd -m builder
+          chown -R builder "$GITHUB_WORKSPACE"
+      - name: Backend and installer tests
+        run: su builder -c "PATH=$PATH make check"
+      - name: Tarball and frontend tests
+        run: |
+          su builder -c "PATH=$PATH make dist VERSION=v0.0.0-ci"
+          su builder -c "QT_QPA_PLATFORM=offscreen ctest --test-dir frontend/build-release --output-on-failure"
+      - run: make check-qt-floor QT_FLOOR=6.8

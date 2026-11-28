@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/KitsuneForgering/OmaStore/backend/internal/install"
+	"github.com/KitsuneForgering/OmaStore/backend/internal/manifest"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/repoid"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/store"
 )
@@ -71,6 +73,8 @@ func (ix *Indexer) Import(ctx context.Context, snap *Snapshot) (int, error) {
 			continue
 		}
 		e.App.FullName = name
+		// The publisher's machine may differ from this one.
+		_, e.App.Installable = install.SelectAsset(e.Assets, ix.goarch(), manifest.Decode(e.App.Manifest))
 		if err := ix.Store.SaveIndexed(ctx, e.Repo, e.App, e.Assets); err != nil {
 			return n, err
 		}

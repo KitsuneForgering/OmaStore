@@ -108,3 +108,28 @@ func TestRunImportsSnapshotWhenEmpty(t *testing.T) {
 		t.Error("a failed snapshot did not fall back to discovery")
 	}
 }
+
+// The snapshot is built on x86_64: whether an app can be installed is decided
+// again on the machine that imports it.
+func TestImportDecidesInstallableForThisMachine(t *testing.T) {
+	ctx := context.Background()
+	const base = "https://github.com/acme/app/releases/download/v1/"
+	snap := &Snapshot{Format: SnapshotFormat, IndexVersion: Version, Repos: []SnapshotEntry{{
+		Repo:   store.Repo{FullName: "acme/app", LatestTag: "v1"},
+		App:    store.App{FullName: "acme/app", Name: "App", Installable: true},
+		Assets: []store.Asset{{Tag: "v1", Name: "app-x86_64.tar.gz", URL: base + "app-x86_64.tar.gz", Format: "tar.gz", Arch: "amd64"}},
+	}}}
+	for _, c := range []struct {
+		arch string
+		want bool
+	}{{"amd64", true}, {"arm64", false}} {
+		ix := &Indexer{GH: &fakeGH{repos: map[string]*fakeRepo{}}, Store: emptyStore(t), GOARCH: c.arch}
+		if _, err := ix.Import(ctx, snap); err != nil {
+			t.Fatal(err)
+		}
+		d, err := ix.Store.GetApp(ctx, "acme/app")
+		if err != nil || d.Installable != c.want {
+			t.Errorf("%s: installable = %v, %v; want %v", c.arch, d.Installable, err, c.want)
+		}
+	}
+}

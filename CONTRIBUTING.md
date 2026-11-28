@@ -57,6 +57,10 @@ floor (`QT_FLOOR`, default 6.10). Raise the floor only deliberately, in the
 same change that bumps the snapshot and the floor check; the check is what
 catches a silent drift.
 
+The aarch64 tarball is built on an ARM runner in a Debian trixie container
+(Arch Linux publishes no aarch64 image), with a Qt floor of 6.8
+(`scripts/debian-build-deps.sh`).
+
 ## How the code is organized
 
 The Go daemon (`backend/`) holds all the logic; the Qt interface (`frontend/`)

@@ -28,8 +28,8 @@ for skill in omastore-check omastore-release; do
   printf '#!/bin/sh\n' > "$fixture/usr/share/omastore/skills/$skill/scripts/run.sh"
   chmod +x "$fixture/usr/share/omastore/skills/$skill/scripts/run.sh"
 done
-tar -czf "$fixture/omastore-1.2.3-x86_64-linux.tar.gz" -C "$fixture" usr
-sha256sum "$fixture/omastore-1.2.3-x86_64-linux.tar.gz" | \
+tar -czf "$fixture/omastore-1.2.3-$(uname -m)-linux.tar.gz" -C "$fixture" usr
+sha256sum "$fixture/omastore-1.2.3-$(uname -m)-linux.tar.gz" | \
   sed 's| .*/|  |' > "$fixture/checksum"
 
 cat > "$fixture/mock-bin/curl" <<'MOCK'
@@ -42,23 +42,23 @@ while [ "$#" -gt 0 ]; do
 done
 case "$url" in
   *.sha256) cp "$FIXTURE/checksum" "$output" ;;
-  *) cp "$FIXTURE/omastore-1.2.3-x86_64-linux.tar.gz" "$output" ;;
+  *) cp "$FIXTURE/omastore-1.2.3-$(uname -m)-linux.tar.gz" "$output" ;;
 esac
 MOCK
 chmod +x "$fixture/mock-bin/curl"
 PATH="$fixture/mock-bin:$PATH"
 export PATH
 
-printf '%064d  omastore-1.2.3-x86_64-linux.tar.gz\n' 0 > "$fixture/checksum"
+printf '%064d  omastore-1.2.3-$(uname -m)-linux.tar.gz\n' 0 > "$fixture/checksum"
 if sh "$project/packaging/install.sh" > "$fixture/log" 2>&1; then
   echo 'Wrong checksum was accepted' >&2
   exit 1
 fi
 [ ! -e "$HOME/.local/bin/omastore-gui" ]
 
-sha256sum "$fixture/omastore-1.2.3-x86_64-linux.tar.gz" | \
+sha256sum "$fixture/omastore-1.2.3-$(uname -m)-linux.tar.gz" | \
   sed 's| .*/|  |' > "$fixture/checksum"
-cp "$fixture/checksum" "$fixture/omastore-1.2.3-x86_64-linux.tar.gz.sha256"
+cp "$fixture/checksum" "$fixture/omastore-1.2.3-$(uname -m)-linux.tar.gz.sha256"
 
 # Without any coding agent, the skills stay only next to the app.
 sh "$project/packaging/install.sh" > "$fixture/no-agent-log"
@@ -121,7 +121,7 @@ sh "$project/packaging/install.sh" > "$fixture/reinstall-log"
 [ ! -e "$root/.no-skills" ]
 bash -o pipefail -c 'cat "$1" | bash' _ "$project/packaging/install.sh" \
   > "$fixture/piped-log"
-sh "$project/packaging/install.sh" "$fixture/omastore-1.2.3-x86_64-linux.tar.gz" \
+sh "$project/packaging/install.sh" "$fixture/omastore-1.2.3-$(uname -m)-linux.tar.gz" \
   > "$fixture/local-log"
 [ -f "$claude_skills/omastore-check/SKILL.md" ]
 [ -x "$HOME/.local/bin/omastore-gui" ]

@@ -6,10 +6,17 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Linux aarch64 releases (for example Omarchy on Apple Silicon), accepted by
+  the installers and the `omastore-bin` PKGBUILD (#18).
+
 ### Fixed
 
 - The published catalog snapshot is refreshed again: the daily workflow only
   restored the previous snapshot, so new apps and releases never appeared in it.
+- An imported catalog snapshot no longer offers x86_64-only apps as installable
+  on other machines.
 
 ### Security
 

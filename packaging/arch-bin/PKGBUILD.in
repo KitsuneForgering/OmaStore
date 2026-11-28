@@ -5,7 +5,7 @@ _pkgname=omastore
 pkgver=@VERSION@
 pkgrel=1
 pkgdesc='App store for Omarchy: indexes GitHub apps and installs release binaries into $HOME (prebuilt binary)'
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url='https://github.com/KitsuneForgering/OmaStore'
 license=('MIT')
 depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-declarative' 'qt6-svg')
@@ -19,8 +19,10 @@ optdepends=(
 provides=("$_pkgname")
 conflicts=("$_pkgname" "$_pkgname-git")
 options=('!strip' '!debug')
-source=("$url/releases/download/v$pkgver/$_pkgname-$pkgver-x86_64-linux.tar.gz")
-sha256sums=('@SHA256@')
+source_x86_64=("$url/releases/download/v$pkgver/$_pkgname-$pkgver-x86_64-linux.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/$_pkgname-$pkgver-aarch64-linux.tar.gz")
+sha256sums_x86_64=('@SHA256_X86_64@')
+sha256sums_aarch64=('@SHA256_AARCH64@')
 
 package() {
   cp -a "$srcdir/usr" "$pkgdir/"
