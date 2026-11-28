@@ -4,6 +4,13 @@ All notable changes to OmaStore are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The published catalog snapshot is refreshed again: the daily workflow only
+  restored the previous snapshot, so new apps and releases never appeared in it.
+
 ## [0.7.1] - 2026-11-02
 
 ### Fixed
