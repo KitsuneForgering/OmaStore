@@ -11,6 +11,12 @@ All notable changes to OmaStore are listed here. The format follows
 - The published catalog snapshot is refreshed again: the daily workflow only
   restored the previous snapshot, so new apps and releases never appeared in it.
 
+### Security
+
+- Release builds use Go 1.27.4 and updated modules, replacing Go 1.26.1 and
+  dependencies with known vulnerabilities. Building from source needs Go 1.27
+  (or Go's automatic toolchain download).
+
 ## [0.7.1] - 2026-11-02
 
 ### Fixed

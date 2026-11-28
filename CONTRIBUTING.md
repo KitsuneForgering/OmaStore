@@ -20,7 +20,7 @@ For security problems, do not open a public issue: see [SECURITY.md](SECURITY.md
 
 ## Development setup
 
-Requirements: Go 1.26+, a C compiler (CGO, for SQLite), Qt 6.5+
+Requirements: Go 1.27+, a C compiler (CGO, for SQLite), Qt 6.5+
 (`qt6-base`, `qt6-declarative`, `qt6-svg`; `qt6-tools` for the translations),
 CMake and Ninja. On Arch/Omarchy:
 
@@ -48,7 +48,7 @@ allows 60 GitHub requests per hour.
 
 The **Release** workflow and the frontend CI job build inside a fixed Arch
 snapshot (`archlinux:base-20260315.0.500537`, i.e. 2026-03-15: Go 1.26 and
-Qt 6.10.2), with pacman pointed at the Arch Linux Archive for that date, never
+Qt 6.10.2; Go downloads the newer toolchain named in `backend/go.mod`), with pacman pointed at the Arch Linux Archive for that date, never
 the rolling `archlinux:latest`. The shipped `omastore-gui` is dynamically
 linked against Qt, so a build made with a newer Qt than the users' systems have
 refuses to load there (`version 'Qt_6.12' not found`, on a system at Qt 6.11).

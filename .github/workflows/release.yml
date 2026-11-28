@@ -13,7 +13,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     # A fixed Arch snapshot (2026-03-15: Go 1.26, Qt 6.10.2), not the rolling
-    # archlinux:latest. The shipped omastore-gui must run on systems with an
+    # archlinux:latest. Go then downloads the toolchain go.mod names. The shipped omastore-gui must run on systems with an
     # older Qt than the build's: the floor is enforced by `make check-qt-floor`
     # below. Bump the snapshot and QT_FLOOR only deliberately.
     container:
