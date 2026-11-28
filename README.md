@@ -37,7 +37,9 @@ them cleanly.
   entry. Uninstalling removes exactly what was installed.
 - **Apps that stay current.** Updates whose download can be verified install
   on their own after `omarchy update`, when you open the store (at most every
-  12 hours) and from the daily timer of a package install. You get a
+  12 hours) and at midnight and noon, from a systemd timer that `install.sh`
+  installations set up on first start (turn it off with
+  `systemctl --user disable --now omastore-index.timer`). You get a
   notification of what changed. Updates without a checksum wait for you. Turn
   it off in **Settings**.
 - **Updates you can undo.** An update keeps the version it replaced: an open
@@ -113,7 +115,7 @@ git clone https://github.com/KitsuneForgering/OmaStore
 cd OmaStore/packaging/arch
 makepkg -si
 systemctl --user enable --now omastored.socket       # optional: on-demand daemon
-systemctl --user enable --now omastore-index.timer   # optional: daily catalog refresh and updates
+systemctl --user enable --now omastore-index.timer   # optional: refresh and updates at 00:00 and 12:00
 ```
 
 A package cannot write to your home, so link the Omarchy hook yourself:

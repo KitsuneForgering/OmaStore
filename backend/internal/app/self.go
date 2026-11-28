@@ -32,6 +32,12 @@ func (a *App) selfInstall() install.SelfInstall {
 	return a.Installer.DetectSelf(exe)
 }
 
+// EnsureRefreshTimer sets up the midnight and noon refresh of an installation
+// made by install.sh (packages leave enabling their timer to the user).
+func (a *App) EnsureRefreshTimer(ctx context.Context) error {
+	return a.Installer.EnsureRefreshTimer(ctx, a.selfInstall())
+}
+
 // latestSelf returns OmaStore's latest stable release (nil if there is none).
 func (a *App) latestSelf(ctx context.Context, fresh bool) (*github.Release, error) {
 	a.self.mu.Lock()

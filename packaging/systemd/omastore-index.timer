@@ -1,11 +1,11 @@
 [Unit]
-Description=Daily OmaStore catalog refresh
+Description=OmaStore catalog refresh at midnight and noon
 Documentation=https://github.com/KitsuneForgering/OmaStore
 
 [Timer]
-OnCalendar=daily
+OnCalendar=*-*-* 00,12:00:00
 Persistent=true
-RandomizedDelaySec=1h
+RandomizedDelaySec=5min
 
 [Install]
 WantedBy=timers.target
