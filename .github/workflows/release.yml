@@ -10,7 +10,47 @@ permissions:
   attestations: write
 
 jobs:
+  # Built first: the release job attests and publishes both tarballs together.
+  aarch64:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    container:
+      image: golang:1.27.4-trixie
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - name: Validate the tag
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "invalid tag: $VERSION" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: sh scripts/debian-build-deps.sh
+      - name: Build user
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd -m builder
+          chown -R builder "$GITHUB_WORKSPACE"
+      - name: Backend and installer tests
+        run: su builder -c "PATH=$PATH make check"
+      - name: Reproducible tarball
+        run: su builder -c "PATH=$PATH make dist VERSION=$VERSION"
+      - name: Frontend tests (release build)
+        run: su builder -c "QT_QPA_PLATFORM=offscreen ctest --test-dir frontend/build-release --output-on-failure"
+      - name: Qt symbol floor
+        run: make check-qt-floor QT_FLOOR=6.8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aarch64
+          path: dist/*.tar.gz*
+          if-no-files-found: error
+
   release:
+    needs: aarch64
     runs-on: ubuntu-latest
     # A fixed Arch snapshot (2026-03-15: Go 1.26, Qt 6.10.2), not the rolling
     # archlinux:latest. Go then downloads the toolchain go.mod names. The shipped omastore-gui must run on systems with an
@@ -59,6 +99,14 @@ jobs:
 
       - name: Qt symbol floor
         run: make check-qt-floor GUI_BIN=frontend/build-release/omastore-gui
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: aarch64
+          path: dist
+
+      - name: Check the aarch64 tarball
+        run: cd dist && sha256sum -c omastore-*-aarch64-linux.tar.gz.sha256
 
       - name: Provenance (SLSA)
         uses: actions/attest-build-provenance@v4

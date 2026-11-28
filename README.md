@@ -82,8 +82,8 @@ whole catalog, and starring apps needs it.
 
 What the script does:
 
-- downloads the latest release for Linux x86_64, checks it against the
-  published SHA-256 (the check covers the tarball, not `install.sh` itself) and
+- downloads the latest release for Linux x86_64 or aarch64, checks it against
+  the published SHA-256 (the check covers the tarball, not `install.sh` itself) and
   installs `omastore`, `omastored` and `omastore-gui` into your account;
 - needs `curl`, `tar`, `sha256sum` and Qt 6 (`qt6-base`, `qt6-declarative`,
   `qt6-svg`);

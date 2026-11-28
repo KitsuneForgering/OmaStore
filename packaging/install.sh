@@ -153,10 +153,14 @@ fi
 for cmd in sha256sum tar mktemp install; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Required command: $cmd" >&2; exit 1; }
 done
-[ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || {
-  echo 'This release only provides Linux x86_64.' >&2
-  exit 1
-}
+arch=$(uname -m)
+case "$(uname -s)-$arch" in
+  Linux-x86_64 | Linux-aarch64) ;;
+  *)
+    echo 'This release only provides Linux x86_64 and aarch64.' >&2
+    exit 1
+    ;;
+esac
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
@@ -170,12 +174,12 @@ if [ "$#" -eq 0 ]; then
     exit 1
   }
   version=${tag#v}
-  archive="omastore-$version-x86_64-linux.tar.gz"
+  archive="omastore-$version-$arch-linux.tar.gz"
   curl -fsSL --retry 3 -o "$tmp/$archive" "$repo/releases/download/$tag/$archive"
   curl -fsSL --retry 3 -o "$tmp/$archive.sha256" "$repo/releases/download/$tag/$archive.sha256"
 elif [ "$#" -eq 1 ]; then
   archive=${1##*/}
-  version=$(printf '%s\n' "$archive" | sed -n 's/^omastore-\(.*\)-x86_64-linux\.tar\.gz$/\1/p')
+  version=$(printf '%s\n' "$archive" | sed -n "s/^omastore-\(.*\)-$arch-linux\.tar\.gz\$/\1/p")
   printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' || {
     echo 'Invalid tarball name.' >&2
     exit 1

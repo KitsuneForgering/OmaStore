@@ -202,10 +202,14 @@ dist: ## Release tarball in dist/ (VERSION=v1.2.3), with .sha256
 	rm -rf $(DIST_DIR)/root
 	@echo "$(DIST_DIR)/$(DIST_NAME)"
 
-pkgbuild-bin: ## Generate packaging/arch-bin/PKGBUILD from the tarball in dist/
-	@test -f $(DIST_DIR)/$(DIST_NAME).sha256 || { echo "run make dist VERSION=$(VERSION) first"; exit 1; }
+DIST_SUM = $(DIST_DIR)/omastore-$(DIST_VERSION)-$(1)-linux.tar.gz.sha256
+
+pkgbuild-bin: ## Generate packaging/arch-bin/PKGBUILD from both tarballs' sums in dist/
+	@test -f $(call DIST_SUM,x86_64) && test -f $(call DIST_SUM,aarch64) || \
+		{ echo "dist/ needs the x86_64 and aarch64 .sha256 files (make dist on each)"; exit 1; }
 	sed -e 's/@VERSION@/$(DIST_VERSION)/' \
-	    -e "s/@SHA256@/$$(cut -d' ' -f1 $(DIST_DIR)/$(DIST_NAME).sha256)/" \
+	    -e "s/@SHA256_X86_64@/$$(cut -d' ' -f1 $(call DIST_SUM,x86_64))/" \
+	    -e "s/@SHA256_AARCH64@/$$(cut -d' ' -f1 $(call DIST_SUM,aarch64))/" \
 	    packaging/arch-bin/PKGBUILD.in > packaging/arch-bin/PKGBUILD
 	cd packaging/arch-bin && makepkg --printsrcinfo > .SRCINFO
 

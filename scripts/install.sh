@@ -57,10 +57,14 @@ if [ "$(id -u)" -eq 0 ]; then
   echo 'Run without sudo: the installation goes into your account.' >&2
   exit 1
 fi
-[ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || {
-  echo 'OmaStore currently supports only Linux x86_64.' >&2
-  exit 1
-}
+arch=$(uname -m)
+case "$(uname -s)-$arch" in
+  Linux-x86_64 | Linux-aarch64) ;;
+  *)
+    echo 'OmaStore currently supports only Linux x86_64 and aarch64.' >&2
+    exit 1
+    ;;
+esac
 
 # A per-user installation from an earlier run is simply replaced (install.sh
 # switches the version and closes the old OmaStore that is running). A system
@@ -107,7 +111,7 @@ need git go cmake ninja make c++ tar gzip sha256sum install
 qt=
 for name in Qt6Quick Qt6QuickControls2 Qt6Svg; do
   found=false
-  for dir in /usr/lib/cmake /usr/lib64/cmake /usr/lib/x86_64-linux-gnu/cmake; do
+  for dir in /usr/lib/cmake /usr/lib64/cmake "/usr/lib/$arch-linux-gnu/cmake"; do
     [ -d "$dir/$name" ] && found=true && break
   done
   "$found" || qt="$qt $name"
@@ -132,5 +136,5 @@ if ! make -C "$tmp/src" dist VERSION="v$version" >"$log" 2>&1; then
   exit 1
 fi
 
-sh "$tmp/src/packaging/install.sh" $install_opts "$tmp/src/dist/omastore-$version-x86_64-linux.tar.gz"
+sh "$tmp/src/packaging/install.sh" $install_opts "$tmp/src/dist/omastore-$version-$arch-linux.tar.gz"
 rm -f "$log"
