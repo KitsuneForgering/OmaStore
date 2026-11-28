@@ -215,7 +215,7 @@ omastore-gui (C++/Qt Quick)  ── JSON-RPC 2.0 / Unix socket ──▶  omasto
 
 ## Development
 
-Requirements: Go 1.26+, a C compiler (CGO, for SQLite), Qt 6.5+ (`qt6-base`,
+Requirements: Go 1.27+, a C compiler (CGO, for SQLite), Qt 6.5+ (`qt6-base`,
 `qt6-declarative`, `qt6-svg`; `qt6-tools` for the translations), CMake and Ninja.
 
 ```sh

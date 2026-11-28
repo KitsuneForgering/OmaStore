@@ -4,6 +4,14 @@ All notable changes to OmaStore are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- Release builds use Go 1.27.4 and updated modules, replacing Go 1.26.1 and
+  dependencies with known vulnerabilities. Building from source needs Go 1.27
+  (or Go's automatic toolchain download).
+
 ## [0.7.1] - 2026-11-02
 
 ### Fixed
