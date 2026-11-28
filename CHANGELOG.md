@@ -10,6 +10,13 @@ All notable changes to OmaStore are listed here. The format follows
 
 - Linux aarch64 releases (for example Omarchy on Apple Silicon), accepted by
   the installers and the `omastore-bin` PKGBUILD (#18).
+- Installations made by `install.sh` set up a user timer that refreshes the
+  catalog and runs the automatic updates at midnight and noon.
+
+### Changed
+
+- The packaged `omastore-index.timer` runs at midnight and noon instead of once
+  a day.
 
 ### Fixed
 

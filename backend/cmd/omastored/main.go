@@ -77,6 +77,12 @@ func run() error {
 		}
 	}
 
+	go func() {
+		if err := a.EnsureRefreshTimer(ctx); err != nil {
+			log.Warn("refresh timer not set up", "err", err)
+		}
+	}()
+
 	srv := rpc.NewServer(a, log)
 	go srv.WatchChanges(changePollInterval)
 	go srv.AutoUpdateOnStart(autoCheckEvery)

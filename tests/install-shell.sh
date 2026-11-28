@@ -237,3 +237,15 @@ sh "$project/packaging/install.sh" > /dev/null 2> "$fixture/user-hook-log"
 grep -F 'Omarchy hook left as is' "$fixture/user-hook-log" >/dev/null
 sh "$project/packaging/install.sh" --uninstall > /dev/null
 [ "$(cat "$hook")" = mine ]
+
+# The refresh timer omastored set up is disabled and removed; a unit without the
+# mark stays. (systemctl is the mock above.)
+units="$XDG_CONFIG_HOME/systemd/user"
+mkdir -p "$units"
+printf '# omastore-managed\n[Timer]\n' > "$units/omastore-index.timer"
+printf '[Service]\n' > "$units/omastore-index.service"
+rm -f "$fixture/systemctl-calls"
+sh "$project/packaging/install.sh" --uninstall > /dev/null
+[ ! -e "$units/omastore-index.timer" ]
+[ -f "$units/omastore-index.service" ]
+grep -F 'disable --now omastore-index.timer' "$fixture/systemctl-calls" >/dev/null

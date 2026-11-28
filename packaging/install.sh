@@ -59,6 +59,28 @@ remove_managed_hook() {
   fi
 }
 
+# Removes the midnight and noon refresh omastored set up. Units without the
+# mark are the user's, a package's or make install's.
+unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+managed_unit() {
+  [ -f "$unit_dir/$1" ] && [ ! -L "$unit_dir/$1" ] && grep -qxF '# omastore-managed' "$unit_dir/$1"
+}
+remove_managed_timer() {
+  removed=
+  if managed_unit omastore-index.timer; then
+    systemctl --user disable --now omastore-index.timer >/dev/null 2>&1 || :
+    rm -f "$unit_dir/omastore-index.timer"
+    removed=yes
+  fi
+  if managed_unit omastore-index.service; then
+    rm -f "$unit_dir/omastore-index.service"
+    removed=yes
+  fi
+  if [ -n "$removed" ]; then
+    systemctl --user daemon-reload >/dev/null 2>&1 || :
+  fi
+}
+
 # Prints the agents' skill directories, one per line: <home>/skills for each
 # agent home, plus Hermes' profiles. With "present", only the agents installed
 # here (whose home exists).
@@ -109,12 +131,14 @@ refresh_caches() {
 
 # --uninstall stops OmaStore's processes and removes what this
 # script installed: the launchers that point into $root, the menu entry, the
-# icon, the agent skills it copied, the Omarchy hook, $root itself and the cache. The catalog database and the apps
+# icon, the agent skills it copied, the Omarchy hook, the refresh timer OmaStore
+# set up, $root itself and the cache. The catalog database and the apps
 # installed through OmaStore are kept.
 if [ "${1:-}" = --uninstall ]; then
   [ "$#" -eq 1 ] || { echo "Usage: sh $0 --uninstall" >&2; exit 1; }
-  # systemd units are left alone: this script never installs them, and the ones
-  # present belong to a package or make install (they run /usr/bin/omastored).
+  # Of the systemd units, only the refresh timer this installation's daemon
+  # wrote (marked) is removed, further down; the others belong to a package or
+  # make install (they run /usr/bin/omastored).
   # Stop every OmaStore process of this account running from $root or from
   # anywhere in $HOME (e.g. a development build, even if its file was replaced):
   # a stale daemon would keep serving the old catalog rules.
@@ -145,6 +169,7 @@ if [ "${1:-}" = --uninstall ]; then
   fi
   remove_managed_skills
   remove_managed_hook
+  remove_managed_timer
   rm -rf "$root" "$cache_home/omastore" "$cache_home/OmaStore"
   refresh_caches
   echo 'OmaStore removed. Your catalog and the apps installed through it were kept.'
