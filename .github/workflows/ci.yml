@@ -8,8 +8,8 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
@@ -29,7 +29,7 @@ jobs:
       - run: |
           printf 'Server=https://archive.archlinux.org/repos/2026/03/15/$repo/os/$arch\n' >/etc/pacman.d/mirrorlist
           pacman -Syu --noconfirm --needed base-devel cmake ninja qt6-base qt6-declarative qt6-svg qt6-tools
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make test-frontend
       - run: make check-qt-floor GUI_BIN=frontend/build/omastore-gui
 
@@ -37,9 +37,9 @@ jobs:
   aarch64:
     runs-on: ubuntu-24.04-arm
     container:
-      image: golang:1.27.4-trixie
+      image: golang:1.27.4-trixie@sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sh scripts/debian-build-deps.sh
       - name: Build user
         run: |
