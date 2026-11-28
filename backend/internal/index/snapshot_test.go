@@ -90,11 +90,15 @@ func TestRunImportsSnapshotWhenEmpty(t *testing.T) {
 		t.Errorf("GitHub was asked %v on a snapshot run", gh.calls)
 	}
 
+	// The catalog workflow relies on this second run to discover.
 	calls := 0
 	ix.Snapshot = func(context.Context) (*Snapshot, error) { calls++; return snap, nil }
 	ix.Run(ctx, Options{})
 	if calls != 0 {
 		t.Error("a catalog with repositories fetched the snapshot again")
+	}
+	if gh.n("search") == 0 {
+		t.Error("the run after a snapshot import did not discover")
 	}
 
 	failing := &Indexer{GH: gh, Store: emptyStore(t), Seeds: []string{},
