@@ -44,6 +44,7 @@ add_library(omastore-core STATIC
     src/offlinenam.h src/offlinenam.cpp
     src/markdown.h src/markdown.cpp
     src/singleinstance.h src/singleinstance.cpp
+    src/qtworkarounds.h src/qtworkarounds.cpp
 )
 target_include_directories(omastore-core PUBLIC src)
 target_link_libraries(omastore-core PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt6::Quick)
@@ -89,7 +90,7 @@ include(GNUInstallDirs)
 install(TARGETS omastore-gui RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 enable_testing()
-foreach(t rpcclient models theme markdown singleinstance ui)
+foreach(t rpcclient models theme markdown singleinstance qtworkarounds ui)
     qt_add_executable(tst_${t} tests/tst_${t}.cpp tests/fakedaemon.h)
     target_link_libraries(tst_${t} PRIVATE omastore-core Qt6::Test)
     if(t STREQUAL "ui")
@@ -98,3 +99,6 @@ foreach(t rpcclient models theme markdown singleinstance ui)
     add_test(NAME ${t} COMMAND tst_${t})
     set_tests_properties(${t} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endforeach()
+# The crash it guards against is in the batch renderer, which the offscreen
+# platform only runs through RHI (the null backend needs no GPU).
+set_property(TEST qtworkarounds APPEND PROPERTY ENVIRONMENT "QT_QUICK_BACKEND=rhi" "QSG_RHI_BACKEND=null")
