@@ -6,6 +6,8 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-01
+
 ### Fixed
 
 - The interface no longer crashes on Qt 6.12.0 when its window is resized, for
@@ -388,7 +390,8 @@ First public release.
 - `install.sh`, `omastore-bin` PKGBUILD, reproducible release tarball with
   build provenance attestation, and optional systemd socket and daily timer.
 
-[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.6.0...v0.7.0
