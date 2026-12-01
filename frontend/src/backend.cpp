@@ -3,6 +3,7 @@
 #include "catalogmodel.h"
 #include "jobsmodel.h"
 #include "markdown.h"
+#include "qtworkarounds.h"
 #include "rpcclient.h"
 
 #include <QClipboard>
@@ -749,12 +750,19 @@ void Backend::launch()
     // Absolute paths: never through PATH, which holds the downloaded apps.
     const QString gtkLaunch = QStringLiteral("/usr/bin/gtk-launch");
     const QString gio = QStringLiteral("/usr/bin/gio");
+    const auto start = [](const QString &program, const QStringList &arguments) {
+        QProcess process;
+        process.setProgram(program);
+        process.setArguments(arguments);
+        process.setProcessEnvironment(QtWorkarounds::childEnvironment());
+        return process.startDetached();
+    };
     bool ok = false;
     if (id.startsWith(QLatin1String("omastore-")) && QFileInfo::exists(desktop)) {
         if (QFileInfo(gtkLaunch).isExecutable())
-            ok = QProcess::startDetached(gtkLaunch, {id});
+            ok = start(gtkLaunch, {id});
         else if (QFileInfo(gio).isExecutable())
-            ok = QProcess::startDetached(gio, {QStringLiteral("launch"), desktop});
+            ok = start(gio, {QStringLiteral("launch"), desktop});
     }
     if (!ok)
         emit errorOccurred(tr("Could not open %1: its menu entry or gtk-launch is missing.").arg(m_detailRepo));

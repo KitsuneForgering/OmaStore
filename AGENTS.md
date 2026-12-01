@@ -73,6 +73,8 @@ Two processes with separate responsibilities:
   QML engine uses a `QNetworkAccessManager` that blocks remote URLs and the README is shown without images.
 - The frontend never looks for `omastored` in `PATH` (which includes `~/.local/bin`, where downloaded apps live):
   it uses `$OMASTORED`, the executable's directory or `/usr/bin`.
+- Workarounds for the system's Qt live in `src/qtworkarounds.cpp`, gated on the exact Qt version. Programs started
+  for the user get `QtWorkarounds::childEnvironment()`.
 
 ## Indexing pipeline
 

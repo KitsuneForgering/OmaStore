@@ -1,6 +1,7 @@
 #include "backend.h"
 #include "imageprovider.h"
 #include "offlinenam.h"
+#include "qtworkarounds.h"
 #include "rpcclient.h"
 #include "singleinstance.h"
 #include "theme.h"
@@ -21,6 +22,7 @@
 
 int main(int argc, char *argv[])
 {
+    QtWorkarounds::apply();
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("OmaStore"));
     app.setOrganizationName(QStringLiteral("OmaStore"));

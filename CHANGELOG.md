@@ -6,6 +6,12 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The interface no longer crashes on Qt 6.12.0 when its window is resized, for
+  example by tiling another window next to it (#25). This works around a bug in
+  Qt itself (QTBUG-151670), fixed in Qt 6.12.1.
+
 ## [0.8.0] - 2026-11-28
 
 ### Added
