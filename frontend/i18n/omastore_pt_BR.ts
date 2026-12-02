@@ -1140,8 +1140,8 @@ Eles são instalados com o pacman, que pede a senha de administrador.</translati
         <translation>1. Adicione o omastore.toml</translation>
     </message>
     <message>
-        <source>At the root of the default branch. Declare the release asset and the executable for each architecture; every other field is optional and fixes what the store would guess wrong.</source>
-        <translation>Na raiz do branch padrão. Declare o arquivo da release e o executável de cada arquitetura; os demais campos são opcionais e corrigem o que a loja adivinharia errado.</translation>
+        <source>At the root of the default branch. It may be empty; every field is optional and fixes what the store would guess wrong.</source>
+        <translation>Na raiz do branch padrão. Pode ser vazio; todos os campos são opcionais e corrigem o que a loja adivinharia errado.</translation>
     </message>
     <message>
         <source>2. Release a Linux binary</source>

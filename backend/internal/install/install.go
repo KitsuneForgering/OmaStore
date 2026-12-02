@@ -345,6 +345,8 @@ func (in *Installer) Install(ctx context.Context, fullName string, opts Options)
 	if err != nil {
 		return nil, err
 	}
+	// The author's strict mode asks for it too; it never relaxes the user's.
+	required = required || m.IsStrict()
 	if fresh, err := in.freshProvenance(ctx, fullName, sel); err != nil {
 		if required {
 			return nil, fmt.Errorf("%s: verify provenance: %w", fullName, err)
@@ -769,6 +771,9 @@ func (in *Installer) findExec(staging, repo, format, tag string, m *manifest.Man
 		p, err := declaredExec(staging, manifest.Expand(t.Exec, tag))
 		if err == nil {
 			return p, nil
+		}
+		if m.IsStrict() {
+			return "", fmt.Errorf("%w: strict manifest declares %q: %w", ErrNoExecutable, t.Exec, err)
 		}
 		in.log().Warn("invalid manifest executable; using the heuristic", "exec", t.Exec, "err", err)
 	}

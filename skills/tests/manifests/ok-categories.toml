@@ -1,5 +1,1 @@
 categories = ["Graphics", "2DGraphics", "RasterGraphics", "X-Omarchy"]
-
-[linux.x86_64]
-asset = "tool-{version}-x86_64-linux.tar.gz"
-exec = "usr/bin/tool"

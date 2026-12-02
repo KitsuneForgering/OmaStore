@@ -4,10 +4,6 @@ Open work, in the order in which the pieces depend on each other. Each item must
 `make test` passing. Finished items are removed: the history of phases 0–18 is in git
 (this file before 2026-10-01).
 
-## Phase 15 — Admission by manifest and provenance
-
-- [ ] Require provenance by default (today: warned about in `omastore check` and in the authors guide, required only with the *Install only apps with build provenance* setting). Decision: warn first, make it blocking in a later version.
-
 ## Catalog growth
 
 The catalog starts nearly empty until authors adopt `omastore.toml`, so first runs and authors come first.

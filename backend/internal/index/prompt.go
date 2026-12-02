@@ -60,9 +60,9 @@ func buildPrompt(r *Report) string {
 	}
 
 	b.WriteString("\n## What to do\n\n")
-	b.WriteString("1. `omastore.toml` at the repository root must declare, for each architecture the app ships, both `asset` (release file, `{version}` is the tag without the leading v) and `exec` (path of the executable inside the package) under `[linux.x86_64]` / `[linux.aarch64]`.\n")
+	b.WriteString("1. `omastore.toml` at the repository root is what lists the app. Its fields are optional; declaring `asset` (release file, `{version}` is the tag without the leading v) and `exec` (executable inside the package) under `[linux.x86_64]` / `[linux.aarch64]` avoids guessing. `strict = true` is my choice, not yours: do not add it unless I ask.\n")
 	if r.SuggestedManifest != "" {
-		b.WriteString("   Starting point built from the release (complete the commented `exec` only with a path you confirmed in the real package):\n\n```toml\n")
+		b.WriteString("   Starting point built from the release (uncomment and complete `exec` only with a path you confirmed in the real package):\n\n```toml\n")
 		b.WriteString(strings.TrimRight(r.SuggestedManifest, "\n"))
 		b.WriteString("\n```\n")
 	}
@@ -74,7 +74,7 @@ func buildPrompt(r *Report) string {
 		step++
 	}
 	if r.Tag == "" || hasProblem(problems, "Build provenance") {
-		fmt.Fprintf(&b, "%d. Add build provenance to the release workflow with `actions/attest-build-provenance` (`permissions: id-token: write, attestations: write, contents: read`) for the release files; OmaStore will require it in a future version.\n", step)
+		fmt.Fprintf(&b, "%d. Add build provenance to the release workflow with `actions/attest-build-provenance` (`permissions: id-token: write, attestations: write, contents: read`) for the release files (optional unless the manifest is strict; users can require it).\n", step)
 	}
 	b.WriteString("\n## Rules\n\n")
 	b.WriteString("- Do not invent executable paths, file names or build steps. If you cannot confirm one from the repository or from a built package, ask me.\n")

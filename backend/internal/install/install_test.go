@@ -7,7 +7,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -110,48 +109,11 @@ func (e *env) publish(t *testing.T, tag string, data []byte, format string, dige
 	err := e.st.SaveIndexed(context.Background(),
 		store.Repo{FullName: "acme/omaphoto", LatestTag: tag, Topics: []string{"omarchy", "photo"}},
 		store.App{Name: "OmaPhoto", Summary: "Photo\nX-Evil=1 editor 100%", Category: "Graphics",
-			Installable: true, IconURL: e.url + "/icon.png",
-			Manifest: declaredManifest(t, name, e.execFor(t, data, format)).Encode()},
+			Installable: true, IconURL: e.url + "/icon.png"},
 		[]store.Asset{a})
 	if err != nil {
 		t.Fatal(err)
 	}
-}
-
-// declaredManifest is the manifest every installable app must have: the
-// release asset and the executable for the architecture.
-func declaredManifest(t *testing.T, assetName, exec string) *manifest.Manifest {
-	t.Helper()
-	m, _, err := manifest.Parse([]byte(fmt.Sprintf("[linux.x86_64]\nasset = %q\nexec = %q\n", assetName, exec)), true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return m
-}
-
-// execFor finds the executable inside data the way the installer's heuristic
-// would, so fixtures declare it explicitly.
-func (e *env) execFor(t *testing.T, data []byte, format string) string {
-	t.Helper()
-	dir := t.TempDir()
-	archive := filepath.Join(dir, "a")
-	if err := os.WriteFile(archive, data, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	bin := "omaphoto"
-	if format == asset.FormatAppImage {
-		bin += ".AppImage"
-	}
-	out := filepath.Join(dir, "out")
-	if err := Extract(archive, format, out, bin); err != nil {
-		return bin
-	}
-	p, err := FindExecutable(out, "omaphoto")
-	if err != nil {
-		return bin
-	}
-	rel, _ := filepath.Rel(out, p)
-	return filepath.ToSlash(rel)
 }
 
 func appTarGz(t *testing.T, version string) []byte {
@@ -570,7 +532,6 @@ func TestInstallWithManifest(t *testing.T) {
 categories = ["Graphics", "Photography"]
 terminal = true
 [linux.x86_64]
-asset = "`+d.Assets[0].Name+`"
 exec = "app/bin/real-app"
 `), true)
 	d.App.Manifest = m.Encode()
@@ -614,7 +575,7 @@ func TestInstallExecWithVersionPlaceholder(t *testing.T) {
 	})
 	e.publish(t, "v3.1.0", pkg, asset.FormatTarGz, true)
 	d, _ := e.st.GetApp(ctx, "acme/omaphoto")
-	m, _, _ := manifest.Parse([]byte("[linux.x86_64]\nasset = \""+d.Assets[0].Name+"\"\nexec = \"tool-{version}-x86_64-linux/bin/tool-cli\"\n"), true)
+	m, _, _ := manifest.Parse([]byte("[linux.x86_64]\nexec = \"tool-{version}-x86_64-linux/bin/tool-cli\"\n"), true)
 	d.App.Manifest = m.Encode()
 	e.st.SaveIndexed(ctx, d.Repo, d.App, d.Assets)
 	inst, err := e.in.Install(ctx, "acme/omaphoto", Options{})

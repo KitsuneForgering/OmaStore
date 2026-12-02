@@ -8,22 +8,18 @@ All notable changes to OmaStore are listed here. The format follows
 
 ### Changed
 
-- **Admission by manifest.** Discover lists only apps whose `omastore.toml`
-  declares `asset` and `exec` for the architecture and whose asset is in the
-  latest release. One rule (`install.Admit`) serves indexing, snapshot import,
-  `omastore check` and install/update, and install re-evaluates it with current
-  data instead of trusting the stored flag. Installed apps stay listed and
-  removable but are not updated until they meet it. `index.Version` is now 17,
-  so stored repositories are reclassified.
-- Install and update fetch and verify the build attestation again before
-  downloading (the index-time result is no longer trusted). A missing
-  attestation is a warning in `omastore check`; it is still required only with
-  the user's setting.
-- `omastore lint-manifest` warns when no architecture declares `asset` and
-  `exec`, and `omastore check` suggests an `exec` only from an inspected package.
+- One rule (`install.Admit`) decides what is installable for indexing,
+  snapshot import, `omastore check` and install/update; install evaluates it
+  again on current data. `index.Version` is now 17, so stored repositories are
+  reprocessed.
+- Install and update verify the build attestation again before downloading
+  when provenance is required (the index-time result is no longer trusted).
 
 ### Added
 
+- **Strict mode** for authors: `strict = true` in `omastore.toml` requires a
+  declared `asset` and `exec` (no fallback) and a verified build attestation.
+  Off by default; apps without it work as before.
 - `omastore check` builds a prompt for a coding agent that adapts the
   repository, from the facts it confirmed: `omastore check --prompt`, the
   `prompt` field of `author.check` (protocol 7) and a copy button on the

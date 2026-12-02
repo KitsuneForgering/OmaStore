@@ -410,9 +410,6 @@ func cmdLintManifest(args []string, stdout, stderr io.Writer) error {
 		fmt.Fprintf(stdout, "error: (file): %v\n", err)
 		return fmt.Errorf("%w: 1 error(s)", errLint)
 	}
-	if m.IsApp() && !m.DeclaresTarget() {
-		problems = append(problems, manifest.NoTargetProblem)
-	}
 	// With the repository directory, check that the files exist.
 	if dir != "" && m != nil {
 		paths := append([]string{}, m.Screenshots...)

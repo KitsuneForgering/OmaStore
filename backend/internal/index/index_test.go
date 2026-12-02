@@ -158,8 +158,6 @@ func photoRepo() *fakeRepo {
 		repo: github.Repo{FullName: "acme/omaphoto", Owner: "acme", Name: "omaphoto", Stars: 42,
 			Topics: []string{"omarchy", "photo"}, DefaultBranch: "main", PushedAt: t0, License: "MIT"},
 		sha: "sha1",
-		toml: "[linux.x86_64]\nasset = \"omaphoto-{version}-x86_64-linux.tar.gz\"\nexec = \"omaphoto\"\n" +
-			"[linux.aarch64]\nasset = \"omaphoto-{version}-aarch64-linux.tar.gz\"\nexec = \"omaphoto\"\n",
 		release: &github.Release{Tag: "v1.0.0", Assets: []github.ReleaseAsset{
 			{Name: "omaphoto-1.0.0-x86_64-linux.tar.gz", URL: "https://dl/x86.tgz", Size: 10, Digest: "sha256:aa"},
 			{Name: "omaphoto-1.0.0-aarch64-linux.tar.gz", URL: "https://dl/arm.tgz", Size: 10},
@@ -557,8 +555,8 @@ func TestEmptyManifestIsEnough(t *testing.T) {
 		t.Fatal(err)
 	}
 	d, err := st.GetApp(context.Background(), "acme/omaphoto")
-	if err != nil || d.Installable || d.Name != "OmaPhoto" {
-		t.Errorf("an empty manifest indexes the app with heuristics but does not admit it: %+v %v", d, err)
+	if err != nil || !d.Installable || d.Name != "OmaPhoto" {
+		t.Errorf("an empty manifest should index with heuristics: %+v %v", d, err)
 	}
 }
 

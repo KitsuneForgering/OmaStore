@@ -112,7 +112,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 	switch {
 	case !found:
 		r.add(CheckFail, manifest.FileName, "missing at the root of the default branch: the store ignores the repository",
-			"add omastore.toml declaring asset and exec (the suggestion below is a start) and push it")
+			"add omastore.toml (it may be empty; the suggestion below is a start) and push it")
 	default:
 		parsed, problems, err := manifest.Parse([]byte(data), true)
 		if err != nil {
@@ -296,14 +296,14 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 		r.add(CheckOK, "Installable on "+archLabel(goarch), assetList(assets, goarch), "")
 	} else {
 		detail := v.Detail
-		fix := "declare asset and exec for " + archLabel(goarch) + " in omastore.toml"
 		if len(names) > 0 {
 			detail += "; release files: " + strings.Join(names, ", ")
 		} else {
 			detail += "; the release has no files"
 		}
-		if v.Reason == install.ReasonNoAsset {
-			fix = "fix the asset pattern, or publish myapp-<version>-" + archLabel(goarch) + "-linux.tar.gz"
+		fix := "publish myapp-<version>-" + archLabel(goarch) + "-linux.tar.gz, or declare the asset in the manifest"
+		if v.Reason == install.ReasonNoTarget {
+			fix = "declare asset and exec for " + archLabel(goarch) + " in omastore.toml, or remove strict"
 		}
 		r.add(CheckFail, "Installable on "+archLabel(goarch), detail, fix)
 	}
@@ -323,8 +323,11 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 			r.add(CheckOK, item, "executable: "+info.Executable, "")
 			execs[arch] = info.Executable
 			if info.DeclaredExecError != "" {
-				r.add(CheckWarn, "Declared executable", info.DeclaredExecError,
-					"fix linux."+archLabel(arch)+".exec; the installer used its heuristic")
+				status, fix := CheckWarn, "fix linux."+archLabel(arch)+".exec; the installer used its heuristic"
+				if m.IsStrict() {
+					status, fix = CheckFail, "fix linux."+archLabel(arch)+".exec; strict mode does not guess"
+				}
+				r.add(status, "Declared executable", info.DeclaredExecError, fix)
 			}
 			if !info.Verified {
 				r.add(CheckWarn, "Checksum on "+archLabel(arch), "no verifiable checksum for the downloaded file",
@@ -379,9 +382,13 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 		if len(attested) > 0 {
 			r.add(CheckOK, "Build provenance", "verified for "+strings.Join(attested, ", "), "")
 		} else {
-			r.add(CheckWarn, "Build provenance", "no verifiable GitHub attestation for the files OmaStore installs",
+			status := CheckWarn
+			if m.IsStrict() {
+				status = CheckFail
+			}
+			r.add(status, "Build provenance", "no verifiable GitHub attestation for the files OmaStore installs",
 				"add actions/attest-build-provenance to the release workflow (id-token: write, attestations: write); "+
-					"users who require provenance cannot install it")
+					"users who require provenance, or a strict manifest, cannot install it")
 		}
 	}
 	r.SuggestedManifest = suggestManifest(repo, app, rel, goarch, m, found, execs)
@@ -422,14 +429,14 @@ func assetList(assets []store.Asset, goarch string) string {
 // suggestManifest writes a manifest for a repository that lacks a complete
 // one: name, summary, icon, and one asset pattern per architecture with the
 // version replaced by {version}. Empty when the published manifest already
-// declares a target. The asset comes from the release; the executable only from a package
+// declares assets (a strict one must also declare exec). The asset comes from the release; the executable only from a package
 // that was actually opened (execs), never guessed.
 func suggestManifest(repo *github.Repo, app store.App, rel *github.Release, goarch string, m *manifest.Manifest, found bool, execs map[string]string) string {
-	if found && m.DeclaresTarget() {
+	if found && len(m.Linux) > 0 && (!m.IsStrict() || m.DeclaresTarget()) {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString("# omastore.toml: asset and exec per architecture are required; the other fields are optional.\n")
+	b.WriteString("# omastore.toml: every field is optional; declare what the store gets wrong.\n")
 	b.WriteString("kind = \"app\"\n")
 	if app.Name != "" {
 		fmt.Fprintf(&b, "name = %s\n", tomlString(app.Name))
@@ -473,7 +480,7 @@ func suggestManifest(repo *github.Repo, app store.App, rel *github.Release, goar
 			}
 			fmt.Fprintf(&b, "exec = %s\n", tomlString(x))
 		} else {
-			b.WriteString("# exec = \"path/to/executable\"  # required: the executable inside the package\n")
+			b.WriteString("# exec = \"path/to/executable\"  # the executable inside the package\n")
 		}
 	}
 	return b.String()

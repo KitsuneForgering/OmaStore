@@ -29,7 +29,7 @@ FILE_NAME = "omastore.toml"
 MAX_SIZE = 64 << 10
 MAX_NAME, MAX_SUMMARY, MAX_CATEGORIES, MAX_SCREENSHOTS, MAX_PATH = 80, 300, 4, 8, 256
 
-TOP_KEYS = {"kind", "name", "summary", "categories", "icon", "screenshots", "terminal", "linux", "services"}
+TOP_KEYS = {"kind", "name", "summary", "categories", "icon", "screenshots", "terminal", "strict", "linux", "services"}
 TARGET_KEYS = {"asset", "exec"}
 SERVICE_KEYS = {"type", "unit", "exec", "enable", "start", "restart"}
 RE_SERVICE_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
@@ -154,7 +154,7 @@ def validate(data: dict, rep: Report) -> dict:
         rep.err("(file)", "unknown fields: " + ", ".join(unknown))
         return {}
 
-    types = {"kind": str, "name": str, "summary": str, "icon": str, "terminal": bool,
+    types = {"kind": str, "name": str, "summary": str, "icon": str, "terminal": bool, "strict": bool,
              "categories": list, "screenshots": list, "linux": dict, "services": dict}
     for k, t in types.items():
         if k in data and not isinstance(data[k], t):
@@ -263,8 +263,8 @@ def validate(data: dict, rep: Report) -> dict:
         if tgt["asset"] or tgt["exec"]:
             targets[arch] = tgt
     m["linux"] = targets
-    if m["kind"] == "app" and not any(t["asset"] and t["exec"] for t in targets.values()):
-        rep.warn("linux", "no [linux.<arch>] declares both asset and exec: the app is not listed in Discover or installable")
+    if data.get("strict") is True and m["kind"] == "app" and not any(t["asset"] and t["exec"] for t in targets.values()):
+        rep.warn("strict", "no [linux.<arch>] declares both asset and exec: with strict the app is not installable")
     services: dict[str, dict] = {}
     units: set[str] = set()
     for key in sorted(data.get("services", {})):

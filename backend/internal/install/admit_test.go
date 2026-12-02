@@ -12,23 +12,24 @@ import (
 
 func TestAdmit(t *testing.T) {
 	assets := []store.Asset{{Tag: "v1", Name: "app-1-x86_64.tar.gz", Arch: asset.ArchAMD64, Format: asset.FormatTarGz}}
-	app := func(l map[string]manifest.Target) *manifest.Manifest {
-		return &manifest.Manifest{Kind: manifest.KindApp, Linux: l}
+	app := func(strict bool, l map[string]manifest.Target) *manifest.Manifest {
+		return &manifest.Manifest{Kind: manifest.KindApp, Strict: strict, Linux: l}
 	}
+	full := map[string]manifest.Target{"amd64": {Asset: "app-{version}-x86_64.tar.gz", Exec: "app"}}
 	cases := []struct {
 		name   string
 		m      *manifest.Manifest
 		assets []store.Asset
 		want   Reason
 	}{
-		{"no manifest", nil, assets, ReasonNoManifest},
-		{"theme", &manifest.Manifest{Kind: "theme"}, assets, ReasonNoManifest},
-		{"empty app manifest", app(nil), assets, ReasonNoTarget},
-		{"asset only", app(map[string]manifest.Target{"amd64": {Asset: "app-{version}-x86_64.tar.gz"}}), assets, ReasonNoTarget},
-		{"exec only", app(map[string]manifest.Target{"amd64": {Exec: "app"}}), assets, ReasonNoTarget},
-		{"other architecture", app(map[string]manifest.Target{"arm64": {Asset: "a", Exec: "a"}}), assets, ReasonNoTarget},
-		{"asset not in release", app(map[string]manifest.Target{"amd64": {Asset: "other-*", Exec: "app"}}), assets, ReasonNoAsset},
-		{"declared", app(map[string]manifest.Target{"amd64": {Asset: "app-{version}-x86_64.tar.gz", Exec: "app"}}), assets, ReasonNone},
+		{"no manifest", nil, assets, ReasonNone},
+		{"empty manifest", app(false, nil), assets, ReasonNone},
+		{"no release file", app(false, nil), nil, ReasonNoAsset},
+		{"asset not in release", app(false, map[string]manifest.Target{"amd64": {Asset: "other-*"}}), assets, ReasonNoAsset},
+		{"strict empty", app(true, nil), assets, ReasonNoTarget},
+		{"strict asset only", app(true, map[string]manifest.Target{"amd64": {Asset: "app-*"}}), assets, ReasonNoTarget},
+		{"strict exec only", app(true, map[string]manifest.Target{"amd64": {Exec: "app"}}), assets, ReasonNoTarget},
+		{"strict declared", app(true, full), assets, ReasonNone},
 	}
 	for _, c := range cases {
 		v := Admit(c.m, c.assets, "amd64")
@@ -41,8 +42,44 @@ func TestAdmit(t *testing.T) {
 	}
 }
 
-// An app installed before the rule stays listed and removable, but it is not
-// installed again or updated until it meets the rule.
+// Strict mode: provenance is required even with the user's setting off, and a
+// wrong exec is not replaced by a guess.
+func TestStrictManifest(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	e.publish(t, "v1", appTarGz(t, "1"), asset.FormatTarGz, true)
+	setStrict := func(exec string) {
+		d, err := e.st.GetApp(ctx, "acme/omaphoto")
+		if err != nil {
+			t.Fatal(err)
+		}
+		d.App.Manifest = (&manifest.Manifest{Kind: manifest.KindApp, Strict: true,
+			Linux: map[string]manifest.Target{"amd64": {Asset: d.Assets[0].Name, Exec: exec}}}).Encode()
+		if err := e.st.SaveIndexed(ctx, d.Repo, d.App, d.Assets); err != nil {
+			t.Fatal(err)
+		}
+	}
+	att := &fakeAttest{}
+	e.in.Attestations, e.in.Provenance = att, fakeVerifier{ok: true}
+
+	setStrict("omaphoto-1/omaphoto")
+	if _, err := e.in.Install(ctx, "acme/omaphoto", Options{}); !errors.Is(err, ErrNoProvenance) {
+		t.Fatalf("strict without attestation: %v", err)
+	}
+	att.bundles = [][]byte{[]byte("{}")}
+	setStrict("wrong/path")
+	if _, err := e.in.Install(ctx, "acme/omaphoto", Options{}); !errors.Is(err, ErrNoExecutable) {
+		t.Fatalf("strict with a wrong exec: %v", err)
+	}
+	assertClean(t, e)
+	setStrict("omaphoto-1/omaphoto")
+	if _, err := e.in.Install(ctx, "acme/omaphoto", Options{}); err != nil {
+		t.Fatalf("strict install: %v", err)
+	}
+}
+
+// An installed app whose author turns strict without meeting it stays listed
+// and removable, but is not updated.
 func TestLegacyInstalledAppStaysManageable(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
@@ -51,10 +88,9 @@ func TestLegacyInstalledAppStaysManageable(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The next release comes without a declared target.
 	e.publish(t, "v2.0.0", appTarGz(t, "2"), asset.FormatTarGz, true)
 	d, _ := e.st.GetApp(ctx, "acme/omaphoto")
-	d.App.Manifest = (&manifest.Manifest{Kind: manifest.KindApp}).Encode()
+	d.App.Manifest = (&manifest.Manifest{Kind: manifest.KindApp, Strict: true}).Encode()
 	d.App.Installable = false
 	if err := e.st.SaveIndexed(ctx, d.Repo, d.App, d.Assets); err != nil {
 		t.Fatal(err)

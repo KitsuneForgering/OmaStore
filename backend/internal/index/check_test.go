@@ -70,7 +70,7 @@ func TestCheckWithoutManifestSuggestsOne(t *testing.T) {
 		t.Fatalf("suggestion does not lint: %v %v\n%s", err, problems, s)
 	}
 	// The executable is never guessed: without an inspected package the
-	// suggestion asks the author for it instead of inventing a path.
+	// suggestion leaves it commented instead of inventing a path.
 	if !strings.Contains(s, "# exec =") || m.DeclaresTarget() {
 		t.Errorf("the suggestion must leave exec to the author:\n%s", s)
 	}
@@ -92,7 +92,7 @@ func TestCheckOverrideAndFailures(t *testing.T) {
 		t.Errorf("theme: %+v", r.Checks)
 	}
 
-	unknown := "icone = \"x.svg\"\n" + photoRepo().toml
+	unknown := "icone = \"x.svg\"\n"
 	r, _ = ix.Check(ctx, "acme/omaphoto", &unknown)
 	if c, _ := checkOf(r, "omastore.toml"); c.Status != CheckWarn {
 		t.Errorf("unknown field: %+v", r.Checks)
@@ -155,16 +155,16 @@ func TestCheckLocalManifestAndDiscovery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !r.LocalManifest || r.Compatible() {
-		t.Errorf("an empty manifest opts in but declares no asset/exec, so it is not compatible: %+v", r.Checks)
+	if !r.LocalManifest || !r.Compatible() {
+		t.Errorf("local=%v compatible=%v checks=%+v", r.LocalManifest, r.Compatible(), r.Checks)
 	}
-	declared := photoRepo().toml
-	r, err = ix.Check(ctx, "acme/omaphoto", &declared)
+	strict := "strict = true\n"
+	s, err := ix.Check(ctx, "acme/omaphoto", &strict)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !r.LocalManifest || !r.Compatible() {
-		t.Errorf("local=%v compatible=%v checks=%+v", r.LocalManifest, r.Compatible(), r.Checks)
+	if s.Compatible() || s.SuggestedManifest == "" {
+		t.Errorf("strict without asset and exec must fail and suggest them: %+v", s.Checks)
 	}
 	if c, _ := checkOf(r, "Discovery"); c.Status != CheckWarn || !strings.Contains(c.Fix, "omarchy") {
 		t.Errorf("without the topic: %+v", c)

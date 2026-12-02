@@ -3,11 +3,8 @@
 OmaStore indexes **standalone** apps for Omarchy (not plugins or themes)
 straight from GitHub. There is no sign-up, but there is one requirement: **the
 repository must have an `omastore.toml` at its root** (section 6). Without it,
-the repository is not added to the catalog, even with the `omarchy` topic. To be
-**listed in Discover and installable**, the file must also declare, for each
-architecture you ship, the release `asset` and the `exec` path (section 6), and
-that asset must exist in the latest stable release. Everything else (name,
-icon, screenshots...) is optional and inferred.
+the repository is not added to the catalog, even with the `omarchy` topic. The
+file may even be empty: its presence is the signal that you want the app in the store.
 
 > Shortcut: the skills in [`skills/`](../skills/) do this with your coding
 > agent (Claude Code, Codex, OpenCode, Copilot, Gemini, Cursor, Pi, Hermes…):
@@ -191,12 +188,9 @@ installed.
 
 ## 6. The `omastore.toml` manifest (required)
 
-The file must exist at the root of the default branch. `asset` and `exec`
-under `[linux.<arch>]` are **required** for the app to be listed and installed
-on that architecture; every other field is optional and inferred by the rules
-above. `omastore lint-manifest` warns when no architecture declares both, and
-`omastore check` suggests the manifest (it fills `exec` only from a package it
-actually opened, never by guessing).
+The file must exist at the root of the default branch. All fields are
+optional; whatever is not declared is inferred by the rules above. Declare
+what the heuristics would get wrong (icon, executable, asset).
 
 ```toml
 kind = "app"                               # default; "plugin" and "theme" are not indexed
@@ -204,6 +198,7 @@ name = "RAWmakase"                         # display name
 summary = "Free alternative to Lightroom"  # summary (up to 300 characters)
 categories = ["Graphics", "Photography"]   # freedesktop; the 1st main one becomes the category
 icon = "packaging/rawmakase.svg"           # PNG or SVG, path in the repository
+strict = false                             # true: no guessing (see "Strict mode")
 screenshots = ["docs/images/screenshot.png", "https://example.com/screen.png"]
 terminal = false                           # open in a terminal?
 
@@ -211,6 +206,23 @@ terminal = false                           # open in a terminal?
 asset = "rawmakase-{version}-x86_64-linux.tar.gz"   # {version} = tag without "v"; {tag}; *
 exec = "usr/bin/rawmakase"                 # executable inside the package ({version}/{tag} work here too)
 ```
+
+### Strict mode (optional)
+
+By default the store fills in what you leave out: it picks a release file and
+looks for the executable. With `strict = true` you turn the guessing off:
+
+- `asset` and `exec` must be declared for each architecture you ship;
+  otherwise the app is not installable there.
+- An `exec` that is not in the package makes the install fail, with no fallback.
+- The file must have a verified GitHub build attestation
+  (`actions/attest-build-provenance`), checked again at every install and
+  update, even for users who did not turn on *Install only apps with build
+  provenance*.
+
+An installed app that stops meeting its own strict manifest stays in
+**Installed** and can be uninstalled, but is not updated until it does.
+`omastore lint-manifest` and `omastore check` report what is missing.
 
 The catalog groups `Audio`, `Video`, and `AudioVideo` under **Audio/Video**.
 The original manifest categories are kept in the installed `.desktop` file.
@@ -223,16 +235,8 @@ Rules:
 - **Asset:** the declared one takes priority over the automatic choice and is accepted
   even with a name the heuristics would not understand. If the pattern does not match
   any asset of the release, the app is not installable on that architecture (the store
-  does not guess, so it never installs a file you did not mean). An architecture the
-  manifest does not declare is not offered on that architecture.
-- **Apps installed before this rule** stay in **Installed** and can always be
-  uninstalled, but they are not updated until the manifest declares `asset` and `exec`.
-- **Build provenance:** releases with a verified GitHub attestation get a
-  badge, and OmaStore checks the attestation again at install time. Today a
-  missing one only produces a warning in `omastore check` and is required only
-  when the user turns on *Install only apps with build provenance*; it will become
-  mandatory in a later version, so add `actions/attest-build-provenance` to your
-  release workflow now.
+  does not guess, so it never installs a file you did not mean). Architectures the
+  manifest does not declare use the automatic choice.
 - **Invalid fields:** are ignored, with a warning; the rest of the manifest
   still applies. A file that is not valid TOML removes the repository from the
   catalog, so validate it before publishing.

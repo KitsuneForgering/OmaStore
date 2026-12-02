@@ -225,7 +225,8 @@ SelfInfo {
 Settings {
   autoUpdate: boolean              // on by default
   requireProvenance: boolean       // off by default: install/update only files with
-                                   // provenance, otherwise -32019
+                                   // provenance, otherwise -32019 (an app whose
+                                   // manifest has strict = true requires it anyway)
 }
 SelfUpdateResult { from, to, gui, notes: string }   // gui: ~/.local/bin/omastore-gui; notes belong to to
 Job {
