@@ -14,7 +14,7 @@ This file summarizes the rules that `omastore lint-manifest` applies.
 | `icon` | string | Path relative to the repository, `.png` or `.svg`. |
 | `screenshots` | list | Relative paths (images) or `https://` URLs. Max. 8. |
 | `terminal` | bool | `true` for CLI/TUI: the launcher opens in a terminal. |
-| `[linux.<arch>]` | table | `<arch>`: `x86_64`/`amd64`/`x64` or `aarch64`/`arm64`. |
+| `[linux.<arch>]` | table | `<arch>`: `x86_64`/`amd64`/`x64` or `aarch64`/`arm64`. `asset` and `exec` are both required for the app to be listed and installed on that architecture. |
 | `linux.<arch>.asset` | string | Release asset name. Placeholders: `{version}` (tag without `v`), `{tag}` (tag as is), `*` (any sequence). No `/`. Cannot be just `*`. |
 | `linux.<arch>.exec` | string | Path of the executable **inside the extracted package**, relative, without `..`. Accepts `{version}` and `{tag}` (e.g. `app-{version}-x86_64-linux/bin/app`). A symlink pointing outside the package is refused. |
 | `[services.<id>]` | table | Optional managed user service. `<id>` uses letters, digits, `_` or `-` and starts with a letter. Multiple tables are allowed. |

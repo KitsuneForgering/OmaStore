@@ -12,3 +12,7 @@ restart = "on-failure"
 type = "systemd-user"
 unit = "omakade-helper.service"
 exec = "usr/bin/omakade-helper"
+
+[linux.x86_64]
+asset = "tool-{version}-x86_64-linux.tar.gz"
+exec = "usr/bin/tool"

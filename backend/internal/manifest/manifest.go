@@ -454,6 +454,24 @@ func (m *Manifest) Target(goarch string) (Target, bool) {
 	return t, ok
 }
 
+// DeclaresTarget reports whether some architecture declares both the release
+// asset and the executable, which an app needs to be listed and installed.
+func (m *Manifest) DeclaresTarget() bool {
+	if m == nil {
+		return false
+	}
+	for _, t := range m.Linux {
+		if t.Asset != "" && t.Exec != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// NoTargetProblem is what lint reports for an app manifest without a target.
+var NoTargetProblem = Problem{Field: "linux", Warning: true,
+	Message: "no [linux.<arch>] declares both asset and exec: the app is not listed in Discover or installable"}
+
 // Empty reports whether the manifest declares nothing.
 func (m *Manifest) Empty() bool {
 	return m == nil || ((m.Kind == "" || m.Kind == KindApp) && m.Name == "" && m.Summary == "" && len(m.Categories) == 0 && m.Icon == "" &&

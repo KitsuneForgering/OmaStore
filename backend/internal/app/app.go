@@ -66,6 +66,8 @@ func Open(ctx context.Context, log *slog.Logger) (*App, error) {
 	}
 	inst.Log = log
 	prov := &provenance.Lazy{CacheDir: filepath.Join(paths.CacheDir, "sigstore")}
+	inst.Attestations = gh
+	inst.Provenance = prov
 	a := &App{
 		Paths:  paths,
 		Store:  st,

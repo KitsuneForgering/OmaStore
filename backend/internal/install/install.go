@@ -62,6 +62,11 @@ type Installer struct {
 	HTTP  *http.Client // default: client with a connection timeout
 	// GOARCH decides the asset (default runtime.GOARCH).
 	GOARCH string
+	// Attestations and Provenance re-verify a file's build provenance at
+	// install time. Both nil means it cannot be verified (a required
+	// provenance then refuses the install).
+	Attestations AttestationSource
+	Provenance   ProvenanceChecker
 	// Hooks runs the system's update-desktop-database and gtk-update-icon-cache.
 	Hooks bool
 	// TUILauncher opens terminal apps through Omarchy (see Desktop); New sets
@@ -333,12 +338,20 @@ func (in *Installer) Install(ctx context.Context, fullName string, opts Options)
 	if !opts.AllowUnverified && !Verifiable(sel) {
 		return nil, fmt.Errorf("%s: %w: %s", fullName, ErrUnverified, sel.Name)
 	}
-	if sel.Provenance == "" {
-		if required, err := RequireProvenance(ctx, in.Store); err != nil {
-			return nil, err
-		} else if required {
-			return nil, fmt.Errorf("%s: %w: %s", fullName, ErrNoProvenance, sel.Name)
+	// Provenance is verified again with current data, before any download: the
+	// index-time result may be stale (an attestation published later, or one
+	// that no longer verifies). The bytes are then checked against that digest.
+	required, err := RequireProvenance(ctx, in.Store)
+	if err != nil {
+		return nil, err
+	}
+	if fresh, err := in.freshProvenance(ctx, fullName, sel); err != nil {
+		if required {
+			return nil, fmt.Errorf("%s: verify provenance: %w", fullName, err)
 		}
+		in.log().Warn("could not verify build provenance", "repo", fullName, "asset", sel.Name, "err", err)
+	} else if fresh == "" && required {
+		return nil, fmt.Errorf("%s: %w: %s", fullName, ErrNoProvenance, sel.Name)
 	}
 	prev, err := in.Store.GetInstall(ctx, fullName)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {

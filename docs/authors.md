@@ -3,8 +3,11 @@
 OmaStore indexes **standalone** apps for Omarchy (not plugins or themes)
 straight from GitHub. There is no sign-up, but there is one requirement: **the
 repository must have an `omastore.toml` at its root** (section 6). Without it,
-the repository is not added to the catalog, even with the `omarchy` topic. The
-file may even be empty: its presence is the signal that you want the app in the store.
+the repository is not added to the catalog, even with the `omarchy` topic. To be
+**listed in Discover and installable**, the file must also declare, for each
+architecture you ship, the release `asset` and the `exec` path (section 6), and
+that asset must exist in the latest stable release. Everything else (name,
+icon, screenshots...) is optional and inferred.
 
 > Shortcut: the skills in [`skills/`](../skills/) do this with your coding
 > agent (Claude Code, Codex, OpenCode, Copilot, Gemini, Cursor, Pi, Hermes…):
@@ -188,9 +191,12 @@ installed.
 
 ## 6. The `omastore.toml` manifest (required)
 
-The file must exist at the root of the default branch. All fields are
-optional; whatever is not declared is inferred by the rules above. Declare
-what the heuristics would get wrong (icon, executable, asset).
+The file must exist at the root of the default branch. `asset` and `exec`
+under `[linux.<arch>]` are **required** for the app to be listed and installed
+on that architecture; every other field is optional and inferred by the rules
+above. `omastore lint-manifest` warns when no architecture declares both, and
+`omastore check` suggests the manifest (it fills `exec` only from a package it
+actually opened, never by guessing).
 
 ```toml
 kind = "app"                               # default; "plugin" and "theme" are not indexed
@@ -217,8 +223,16 @@ Rules:
 - **Asset:** the declared one takes priority over the automatic choice and is accepted
   even with a name the heuristics would not understand. If the pattern does not match
   any asset of the release, the app is not installable on that architecture (the store
-  does not guess, so it never installs a file you did not mean). Architectures the
-  manifest does not declare use the automatic choice.
+  does not guess, so it never installs a file you did not mean). An architecture the
+  manifest does not declare is not offered on that architecture.
+- **Apps installed before this rule** stay in **Installed** and can always be
+  uninstalled, but they are not updated until the manifest declares `asset` and `exec`.
+- **Build provenance:** releases with a verified GitHub attestation get a
+  badge, and OmaStore checks the attestation again at install time. Today a
+  missing one only produces a warning in `omastore check` and is required only
+  when the user turns on *Install only apps with build provenance*; it will become
+  mandatory in a later version, so add `actions/attest-build-provenance` to your
+  release workflow now.
 - **Invalid fields:** are ignored, with a warning; the rest of the manifest
   still applies. A file that is not valid TOML removes the repository from the
   catalog, so validate it before publishing.

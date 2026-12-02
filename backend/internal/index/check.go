@@ -227,7 +227,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 	if rel == nil {
 		r.add(CheckFail, "Release", "no stable release (pre-releases and drafts do not count)",
 			"publish a release with a Linux binary, e.g. myapp-1.0.0-x86_64-linux.tar.gz")
-		r.SuggestedManifest = suggestManifest(repo, app, nil, "", m, found)
+		r.SuggestedManifest = suggestManifest(repo, app, nil, "", m, found, nil)
 		return r, nil
 	}
 	r.add(CheckOK, "Release", rel.Tag, "")
@@ -300,6 +300,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 		}
 		r.add(CheckFail, "Installable on "+archLabel(goarch), detail, fix)
 	}
+	execs := map[string]string{} // executables the inspected packages really contain
 	if ix.Inspect != nil {
 		for _, arch := range []string{asset.ArchAMD64, asset.ArchARM64} {
 			sel, ok := install.SelectAsset(assets, arch, m)
@@ -313,6 +314,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 				continue
 			}
 			r.add(CheckOK, item, "executable: "+info.Executable, "")
+			execs[arch] = info.Executable
 			if info.DeclaredExecError != "" {
 				r.add(CheckWarn, "Declared executable", info.DeclaredExecError,
 					"fix linux."+archLabel(arch)+".exec; the installer used its heuristic")
@@ -375,7 +377,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 					"users who require provenance cannot install it")
 		}
 	}
-	r.SuggestedManifest = suggestManifest(repo, app, rel, goarch, m, found)
+	r.SuggestedManifest = suggestManifest(repo, app, rel, goarch, m, found, execs)
 	return r, nil
 }
 
@@ -408,16 +410,17 @@ func assetList(assets []store.Asset, goarch string) string {
 	return strings.Join(out, ", ")
 }
 
-// suggestManifest writes a starter omastore.toml from what the store
-// inferred: name, summary, icon and one asset pattern per architecture, with
-// the version replaced by {version}. Empty when the published manifest
-// already declares assets.
-func suggestManifest(repo *github.Repo, app store.App, rel *github.Release, goarch string, m *manifest.Manifest, found bool) string {
-	if found && len(m.Linux) > 0 {
+// suggestManifest writes a manifest for a repository that lacks a complete
+// one: name, summary, icon, and one asset pattern per architecture with the
+// version replaced by {version}. Empty when the published manifest already
+// declares a target. The asset comes from the release; the executable only from a package
+// that was actually opened (execs), never guessed.
+func suggestManifest(repo *github.Repo, app store.App, rel *github.Release, goarch string, m *manifest.Manifest, found bool, execs map[string]string) string {
+	if found && m.DeclaresTarget() {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString("# omastore.toml: every field is optional; declare what the store gets wrong.\n")
+	b.WriteString("# omastore.toml: asset and exec per architecture are required; the other fields are optional.\n")
 	b.WriteString("kind = \"app\"\n")
 	if app.Name != "" {
 		fmt.Fprintf(&b, "name = %s\n", tomlString(app.Name))
@@ -455,6 +458,14 @@ func suggestManifest(repo *github.Repo, app store.App, rel *github.Release, goar
 			pattern = strings.ReplaceAll(pattern, version, "{version}")
 		}
 		fmt.Fprintf(&b, "\n[linux.%s]\nasset = %s\n", archLabel(arch), tomlString(pattern))
+		if x := execs[arch]; x != "" {
+			if version != "" {
+				x = strings.ReplaceAll(x, version, "{version}")
+			}
+			fmt.Fprintf(&b, "exec = %s\n", tomlString(x))
+		} else {
+			b.WriteString("# exec = \"path/to/executable\"  # required: the executable inside the package\n")
+		}
 	}
 	return b.String()
 }

@@ -7,10 +7,11 @@ description: Creates, reviews and validates the omastore.toml an app needs at th
 
 OmaStore only indexes repositories that have an `omastore.toml` at the root of
 the default branch and that declare an **app** (not an Omarchy plugin or
-theme). The file may even be empty: its presence is the author's opt-in, and
-whatever is not declared the store infers on its own. The manifest exists to
-declare what the inference would get wrong — icon, executable, which release
-file to install.
+theme). The file's presence is the author's opt-in, and presentation fields
+(name, icon, screenshots...) are inferred when absent. To be listed in Discover
+and installable, though, every architecture the app ships must declare both
+`asset` (which release file to install) and `exec` (the executable inside it)
+under `[linux.<arch>]`. Never invent an `exec`: read it from the real package.
 
 The full specification is in `references/spec.md`. Read it before writing
 fields you do not know by heart.

@@ -263,6 +263,8 @@ def validate(data: dict, rep: Report) -> dict:
         if tgt["asset"] or tgt["exec"]:
             targets[arch] = tgt
     m["linux"] = targets
+    if m["kind"] == "app" and not any(t["asset"] and t["exec"] for t in targets.values()):
+        rep.warn("linux", "no [linux.<arch>] declares both asset and exec: the app is not listed in Discover or installable")
     services: dict[str, dict] = {}
     units: set[str] = set()
     for key in sorted(data.get("services", {})):
