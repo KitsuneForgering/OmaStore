@@ -74,7 +74,7 @@ func (ix *Indexer) Import(ctx context.Context, snap *Snapshot) (int, error) {
 		}
 		e.App.FullName = name
 		// The publisher's machine may differ from this one.
-		_, e.App.Installable = install.SelectAsset(e.Assets, ix.goarch(), manifest.Decode(e.App.Manifest))
+		e.App.Installable = install.Admit(manifest.Decode(e.App.Manifest), e.Assets, ix.goarch()).Admitted
 		if err := ix.Store.SaveIndexed(ctx, e.Repo, e.App, e.Assets); err != nil {
 			return n, err
 		}

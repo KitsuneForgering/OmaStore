@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/KitsuneForgering/OmaStore/backend/internal/manifest"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/store"
 )
 
@@ -115,8 +116,10 @@ func TestImportDecidesInstallableForThisMachine(t *testing.T) {
 	ctx := context.Background()
 	const base = "https://github.com/acme/app/releases/download/v1/"
 	snap := &Snapshot{Format: SnapshotFormat, IndexVersion: Version, Repos: []SnapshotEntry{{
-		Repo:   store.Repo{FullName: "acme/app", LatestTag: "v1"},
-		App:    store.App{FullName: "acme/app", Name: "App", Installable: true},
+		Repo: store.Repo{FullName: "acme/app", LatestTag: "v1"},
+		App: store.App{FullName: "acme/app", Name: "App", Installable: true,
+			Manifest: (&manifest.Manifest{Kind: manifest.KindApp, Linux: map[string]manifest.Target{
+				"amd64": {Asset: "app-x86_64.tar.gz", Exec: "app"}}}).Encode()},
 		Assets: []store.Asset{{Tag: "v1", Name: "app-x86_64.tar.gz", URL: base + "app-x86_64.tar.gz", Format: "tar.gz", Arch: "amd64"}},
 	}}}
 	for _, c := range []struct {

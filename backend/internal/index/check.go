@@ -285,15 +285,20 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 	for _, a := range rel.Assets {
 		names = append(names, a.Name)
 	}
-	if app.Installable {
+	if v := install.Admit(m, assets, goarch); v.Admitted {
 		r.add(CheckOK, "Installable on "+archLabel(goarch), assetList(assets, goarch), "")
 	} else {
-		detail := "the release has no files"
+		detail := v.Detail
+		fix := "declare asset and exec for " + archLabel(goarch) + " in omastore.toml"
 		if len(names) > 0 {
-			detail = "no Linux binary for this architecture; release files: " + strings.Join(names, ", ")
+			detail += "; release files: " + strings.Join(names, ", ")
+		} else {
+			detail += "; the release has no files"
 		}
-		r.add(CheckFail, "Installable on "+archLabel(goarch), detail,
-			"publish myapp-<version>-"+archLabel(goarch)+"-linux.tar.gz, or declare the asset in the manifest")
+		if v.Reason == install.ReasonNoAsset {
+			fix = "fix the asset pattern, or publish myapp-<version>-" + archLabel(goarch) + "-linux.tar.gz"
+		}
+		r.add(CheckFail, "Installable on "+archLabel(goarch), detail, fix)
 	}
 	if ix.Inspect != nil {
 		for _, arch := range []string{asset.ArchAMD64, asset.ArchARM64} {

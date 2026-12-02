@@ -324,10 +324,12 @@ func (in *Installer) Install(ctx context.Context, fullName string, opts Options)
 		return nil, fmt.Errorf("%s: %w", fullName, ErrBlocked)
 	}
 	m := manifest.Decode(d.Manifest)
-	sel, ok := SelectAsset(d.Assets, in.goarch(), m)
-	if !d.Installable || !ok {
-		return nil, fmt.Errorf("%s: %w", fullName, ErrNotInstallable)
+	// The stored flag is only a query aid: the rule runs again on current data.
+	verdict := Admit(m, d.Assets, in.goarch())
+	if !verdict.Admitted {
+		return nil, fmt.Errorf("%s: %w: %s", fullName, ErrNotInstallable, verdict.Detail)
 	}
+	sel := verdict.Asset
 	if !opts.AllowUnverified && !Verifiable(sel) {
 		return nil, fmt.Errorf("%s: %w: %s", fullName, ErrUnverified, sel.Name)
 	}

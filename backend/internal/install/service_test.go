@@ -93,7 +93,7 @@ func setServiceManifest(t *testing.T, e *env, services map[string]manifest.Servi
 	if err != nil {
 		t.Fatal(err)
 	}
-	d.App.Manifest = (&manifest.Manifest{Kind: manifest.KindApp, Services: services}).Encode()
+	d.App.Manifest = (&manifest.Manifest{Kind: manifest.KindApp, Linux: manifest.Decode(d.App.Manifest).Linux, Services: services}).Encode()
 	if err := e.st.SaveIndexed(context.Background(), d.Repo, d.App, d.Assets); err != nil {
 		t.Fatal(err)
 	}
@@ -348,7 +348,7 @@ func TestOmakadeStylePackageLayout(t *testing.T) {
 		t.Fatal(err)
 	}
 	d.App.Manifest = (&manifest.Manifest{Kind: manifest.KindApp,
-		Linux: map[string]manifest.Target{"amd64": {Exec: "usr/bin/omaphoto"}},
+		Linux: map[string]manifest.Target{"amd64": {Asset: d.Assets[0].Name, Exec: "usr/bin/omaphoto"}},
 		Services: map[string]manifest.Service{"sessiond": {Type: "systemd-user", Unit: "omakade-sessiond.service",
 			Exec: "usr/bin/omakade-sessiond", Enable: true, Start: true, Restart: "on-failure"}}}).Encode()
 	if err := e.st.SaveIndexed(context.Background(), d.Repo, d.App, d.Assets); err != nil {

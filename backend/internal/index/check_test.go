@@ -87,7 +87,7 @@ func TestCheckOverrideAndFailures(t *testing.T) {
 		t.Errorf("theme: %+v", r.Checks)
 	}
 
-	unknown := "icone = \"x.svg\"\n"
+	unknown := "icone = \"x.svg\"\n" + photoRepo().toml
 	r, _ = ix.Check(ctx, "acme/omaphoto", &unknown)
 	if c, _ := checkOf(r, "omastore.toml"); c.Status != CheckWarn {
 		t.Errorf("unknown field: %+v", r.Checks)
@@ -147,6 +147,14 @@ func TestCheckLocalManifestAndDiscovery(t *testing.T) {
 	gh.repos["acme/omaphoto"].repo.Topics = []string{"photo"}
 	empty := ""
 	r, err = ix.Check(ctx, "acme/omaphoto", &empty)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.LocalManifest || r.Compatible() {
+		t.Errorf("an empty manifest opts in but declares no asset/exec, so it is not compatible: %+v", r.Checks)
+	}
+	declared := photoRepo().toml
+	r, err = ix.Check(ctx, "acme/omaphoto", &declared)
 	if err != nil {
 		t.Fatal(err)
 	}
