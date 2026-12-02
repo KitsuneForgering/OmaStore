@@ -7,7 +7,6 @@ Open work, in the order in which the pieces depend on each other. Each item must
 ## Phase 15 — Admission by manifest and provenance
 
 - [ ] Require provenance by default (today: warned about in `omastore check` and in the authors guide, required only with the *Install only apps with build provenance* setting). Decision: warn first, make it blocking in a later version.
-- [ ] Generate, from the repository, release and file data, a diagnosis and a copyable prompt to adapt the project: manifest, build/release workflow, attestation and validation commands. Do not invent executable paths or build steps that cannot be confirmed.
 
 ## Catalog growth
 

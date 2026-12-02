@@ -216,3 +216,53 @@ func TestCheckReportsUnavailableSystemDependency(t *testing.T) {
 		t.Errorf("availability = %+v", c)
 	}
 }
+
+func TestCheckPromptStatesOnlyConfirmedFacts(t *testing.T) {
+	ix, _, _ := setup(t)
+	ctx := context.Background()
+	r, err := ix.Check(ctx, "acme/omalib", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"acme/omalib", "omalib-0.1.deb", "[FAILS] Installable on x86_64",
+		"Do not invent executable paths", "omastore check acme/omalib"} {
+		if !strings.Contains(r.Prompt, want) {
+			t.Errorf("prompt lacks %q:\n%s", want, r.Prompt)
+		}
+	}
+	if strings.Contains(r.Prompt, "Executable found inside") {
+		t.Errorf("no package was opened, so no executable can be claimed:\n%s", r.Prompt)
+	}
+
+	// With a package inspected, its real executable is stated.
+	ix.Inspect = func(context.Context, store.Asset, string, *manifest.Manifest, string) (install.Inspection, error) {
+		return install.Inspection{Executable: "bin/omaphoto", Verified: true}, nil
+	}
+	nomanifest := ""
+	r, err = ix.Check(ctx, "acme/omaphoto", &nomanifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(r.Prompt, "Executable found inside the x86_64 package: bin/omaphoto") ||
+		!strings.Contains(r.Prompt, `exec = "bin/omaphoto"`) {
+		t.Errorf("confirmed executable missing:\n%s", r.Prompt)
+	}
+}
+
+func TestCheckPromptEmptyWhenNothingToFix(t *testing.T) {
+	if p := buildPrompt(&Report{Repo: "a/b", Checks: []Check{{Status: CheckOK, Item: "x"}}}); p != "" {
+		t.Errorf("prompt = %q", p)
+	}
+}
+
+func TestCheckPromptAsksOnlyForWhatIsWrong(t *testing.T) {
+	r := &Report{Repo: "a/b", Tag: "v1", Assets: []store.Asset{{Name: "b.tar.gz"}},
+		Checks: []Check{{Status: CheckFail, Item: "omastore.toml", Detail: "missing"}}}
+	if p := buildPrompt(r); strings.Contains(p, "release workflow") {
+		t.Errorf("a healthy release must be left alone:\n%s", p)
+	}
+	r.Checks = append(r.Checks, Check{Status: CheckWarn, Item: "Build provenance", Detail: "none"})
+	if p := buildPrompt(r); !strings.Contains(p, "2. Add build provenance") || strings.Contains(p, "must publish") {
+		t.Errorf("only the provenance step was expected:\n%s", p)
+	}
+}

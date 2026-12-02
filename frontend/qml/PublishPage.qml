@@ -17,7 +17,8 @@ Page {
         'summary = "What it does, in one sentence"\n' +
         'icon = "assets/icon.svg"\n\n' +
         '[linux.x86_64]\n' +
-        'asset = "myapp-{version}-x86_64-linux.tar.gz"\n'
+        'asset = "myapp-{version}-x86_64-linux.tar.gz"\n' +
+        'exec = "path/to/myapp"\n'
 
     // Opens the page already checking a repository (e.g. from an app's page).
     function start(repo) {
@@ -381,6 +382,20 @@ Page {
                         text: page.report.suggestedManifest || ""
                     }
                 }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: !!page.report.prompt
+                    spacing: theme.spaceS
+                    Heading { text: qsTr("Have a coding agent fix it") }
+                    Body {
+                        text: qsTr("Paste this into Claude Code, Codex, OpenCode or another coding agent, inside your app's project. It lists only what the check confirmed and tells the agent not to guess paths or build steps.")
+                    }
+                    Code {
+                        objectName: "agentPrompt"
+                        text: page.report.prompt || ""
+                    }
+                }
             }
 
             // How it works.
@@ -396,7 +411,7 @@ Page {
                     Layout.preferredWidth: 1
                     Heading { text: qsTr("1. Add omastore.toml") }
                     Body {
-                        text: qsTr("At the root of the default branch. It may be empty; every field is optional and fixes what the store would guess wrong.")
+                        text: qsTr("At the root of the default branch. Declare the release asset and the executable for each architecture; every other field is optional and fixes what the store would guess wrong.")
                     }
                     Code { text: page.template }
                 }

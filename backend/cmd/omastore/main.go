@@ -40,7 +40,7 @@ commands:
   similar [--json] [--limit N] owner/repo
                                     similar apps (search: list --query)
   lint-manifest [dir|file]          validate an omastore.toml (default: current directory)
-  check [--manifest file] [--json] owner/repo
+  check [--manifest file] [--json] [--prompt] owner/repo
                                     tell an app author what the store sees and what to fix
   install [--allow-unverified] owner/repo...
                                     install the latest release (a file without a
@@ -236,11 +236,12 @@ func cmdCheck(ctx context.Context, a *app.App, args []string, stdout, stderr io.
 	fs := newFlags("check", stderr)
 	manifestFile := fs.String("manifest", "", "use this local omastore.toml instead of the published one")
 	asJSON := fs.Bool("json", false, "JSON output")
+	promptOnly := fs.Bool("prompt", false, "print only a prompt for a coding agent that adapts the repository")
 	if err := parse(fs, args); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {
-		fmt.Fprintln(stderr, "usage: omastore check [--manifest file] [--json] owner/repo")
+		fmt.Fprintln(stderr, "usage: omastore check [--manifest file] [--json] [--prompt] owner/repo")
 		return errUsage
 	}
 	var override *string
@@ -255,6 +256,14 @@ func cmdCheck(ctx context.Context, a *app.App, args []string, stdout, stderr io.
 	r, err := a.Check(ctx, fs.Arg(0), override)
 	if err != nil {
 		return err
+	}
+	if *promptOnly {
+		if r.Prompt == "" {
+			fmt.Fprintln(stderr, "nothing to fix: no failures or warnings")
+			return nil
+		}
+		fmt.Fprint(stdout, r.Prompt)
+		return nil
 	}
 	if *asJSON {
 		if err := writeJSON(stdout, struct {
@@ -287,6 +296,9 @@ func printReport(w io.Writer, r *index.Report) {
 	}
 	if r.SuggestedManifest != "" {
 		fmt.Fprintf(w, "\nSuggested omastore.toml:\n\n%s", r.SuggestedManifest)
+	}
+	if r.Prompt != "" {
+		fmt.Fprintf(w, "\nTo have a coding agent fix this: omastore check --prompt %s\n", r.Repo)
 	}
 	switch {
 	case !r.Compatible():

@@ -117,7 +117,10 @@ pushing it. It also downloads the selected release assets for both architectures
 and validates their checksums, contents and executables in a temporary directory;
 catalog images are fetched through the image cache. It neither installs nor runs
 the app. Large assets can make this request slow and use significant bandwidth.
-A rate limit is error `-32005`.
+A rate limit is error `-32005`. The report carries `prompt` (protocol 7): a
+ready-to-paste prompt for a coding agent that adapts the repository, built only
+from what the check confirmed (release files, executables of the packages it
+opened, failing checks); `""` when there is nothing to fix.
 
 `star.get`/`star.set` act as the owner of the daemon's GitHub token
 (`GITHUB_TOKEN`, `GH_TOKEN` or `gh auth token`); without one, or with a token
@@ -251,6 +254,7 @@ CheckReport {
   screenshots: string[]
   checks: {status: "ok" | "warning" | "fail", item, detail, fix: string}[]
   suggestedManifest: string        // starter omastore.toml; "" when assets are declared
+  prompt: string                   // prompt for a coding agent (protocol 7); "" when nothing to fix
 }
 DepsReport {
   repo, source: string             // source: PKGBUILD/.SRCINFO path in the repository ("" if none)

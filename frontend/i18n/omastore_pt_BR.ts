@@ -31,7 +31,10 @@
     <name>Backend</name>
     <message numerus="yes">
         <source>The catalog refresh is incomplete: %n app(s) could not be checked. Refresh again to retry.</source>
-        <translation><numerusform>A atualização do catálogo está incompleta: não foi possível verificar %n app. Atualize novamente para tentar outra vez.</numerusform><numerusform>A atualização do catálogo está incompleta: não foi possível verificar %n apps. Atualize novamente para tentar outra vez.</numerusform></translation>
+        <translation>
+            <numerusform>A atualização do catálogo está incompleta: não foi possível verificar %n app. Atualize novamente para tentar outra vez.</numerusform>
+            <numerusform>A atualização do catálogo está incompleta: não foi possível verificar %n apps. Atualize novamente para tentar outra vez.</numerusform>
+        </translation>
     </message>
     <message>
         <source>OmaStore %1 is installed. Restart OmaStore to use it.</source>
@@ -464,7 +467,10 @@
 </context>
 <context>
     <name>DetailPage</name>
-    <message><source>This app is currently unavailable. You can still open or remove the installed version.</source><translation>Este app está indisponível no momento. Você ainda pode abrir ou remover a versão instalada.</translation></message>
+    <message>
+        <source>This app is currently unavailable. You can still open or remove the installed version.</source>
+        <translation>Este app está indisponível no momento. Você ainda pode abrir ou remover a versão instalada.</translation>
+    </message>
     <message>
         <source>Installed %1</source>
         <translation>Instalou %1</translation>
@@ -898,8 +904,14 @@ Em execução: %1</translation>
 </context>
 <context>
     <name>Main</name>
-    <message><source>What’s new in OmaStore %1</source><translation>Novidades do OmaStore %1</translation></message>
-    <message><source>No release notes were published for this version.</source><translation>Não foram publicadas notas para esta versão.</translation></message>
+    <message>
+        <source>What’s new in OmaStore %1</source>
+        <translation>Novidades do OmaStore %1</translation>
+    </message>
+    <message>
+        <source>No release notes were published for this version.</source>
+        <translation>Não foram publicadas notas para esta versão.</translation>
+    </message>
     <message>
         <source>Close OmaStore and run: pkill -x omastored</source>
         <translation>Feche o OmaStore e rode: pkill -x omastored</translation>
@@ -1112,6 +1124,14 @@ Eles são instalados com o pacman, que pede a senha de administrador.</translati
         <translation>Montado a partir da sua release e do repositório. Faça commit na raiz do branch padrão e verifique de novo.</translation>
     </message>
     <message>
+        <source>Have a coding agent fix it</source>
+        <translation>Peça a um agente de código para corrigir</translation>
+    </message>
+    <message>
+        <source>Paste this into Claude Code, Codex, OpenCode or another coding agent, inside your app&apos;s project. It lists only what the check confirmed and tells the agent not to guess paths or build steps.</source>
+        <translation>Cole isto no Claude Code, Codex, OpenCode ou outro agente de código, dentro do projeto do seu app. Ele lista apenas o que a verificação confirmou e pede que o agente não adivinhe caminhos nem etapas de build.</translation>
+    </message>
+    <message>
         <source>Three steps to the store</source>
         <translation>Três passos até a loja</translation>
     </message>
@@ -1120,8 +1140,8 @@ Eles são instalados com o pacman, que pede a senha de administrador.</translati
         <translation>1. Adicione o omastore.toml</translation>
     </message>
     <message>
-        <source>At the root of the default branch. It may be empty; every field is optional and fixes what the store would guess wrong.</source>
-        <translation>Na raiz do branch padrão. Pode ser vazio; todo campo é opcional e corrige o que a loja adivinharia errado.</translation>
+        <source>At the root of the default branch. Declare the release asset and the executable for each architecture; every other field is optional and fixes what the store would guess wrong.</source>
+        <translation>Na raiz do branch padrão. Declare o arquivo da release e o executável de cada arquitetura; os demais campos são opcionais e corrigem o que a loja adivinharia errado.</translation>
     </message>
     <message>
         <source>2. Release a Linux binary</source>
@@ -1154,7 +1174,10 @@ Eles são instalados com o pacman, que pede a senha de administrador.</translati
 </context>
 <context>
     <name>SideBar</name>
-    <message><source>See what’s new</source><translation>Ver novidades</translation></message>
+    <message>
+        <source>See what’s new</source>
+        <translation>Ver novidades</translation>
+    </message>
     <message>
         <source>Discover</source>
         <translation>Descobrir</translation>
@@ -1209,12 +1232,6 @@ Eles são instalados com o pacman, que pede a senha de administrador.</translati
     <message>
         <source>Update OmaStore</source>
         <translation>Atualizar o OmaStore</translation>
-    </message>
-    <message>
-        <source>What&apos;s new:
-%1</source>
-        <translation>Novidades:
-%1</translation>
     </message>
     <message>
         <source>Refreshing catalog…</source>

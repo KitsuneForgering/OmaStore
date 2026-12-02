@@ -21,6 +21,13 @@ All notable changes to OmaStore are listed here. The format follows
   the user's setting.
 - `omastore lint-manifest` warns when no architecture declares `asset` and
   `exec`, and `omastore check` suggests an `exec` only from an inspected package.
+
+### Added
+
+- `omastore check` builds a prompt for a coding agent that adapts the
+  repository, from the facts it confirmed: `omastore check --prompt`, the
+  `prompt` field of `author.check` (protocol 7) and a copy button on the
+  Publish page.
 - CI and `make check` now run staticcheck, and CI also runs govulncheck
   (`make staticcheck`, `make vulncheck`). Tar extraction no longer lists the
   deprecated `TypeRegA`, which Go's reader already maps to `TypeReg`.

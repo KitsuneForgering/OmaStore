@@ -50,6 +50,12 @@ type Report struct {
 	// instead of the published one: compatible then means "compatible once
 	// this file is pushed", not "ready".
 	LocalManifest bool
+	// Executables are the executables found inside the packages the check
+	// opened, by architecture.
+	Executables map[string]string
+	// Prompt is a ready-to-paste prompt for a coding agent that adapts the
+	// repository; empty when there is nothing to fix.
+	Prompt string
 }
 
 // Compatible reports whether nothing failed.
@@ -106,7 +112,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 	switch {
 	case !found:
 		r.add(CheckFail, manifest.FileName, "missing at the root of the default branch: the store ignores the repository",
-			"add omastore.toml (it may be empty; the suggestion below is a start) and push it")
+			"add omastore.toml declaring asset and exec (the suggestion below is a start) and push it")
 	default:
 		parsed, problems, err := manifest.Parse([]byte(data), true)
 		if err != nil {
@@ -228,6 +234,7 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 		r.add(CheckFail, "Release", "no stable release (pre-releases and drafts do not count)",
 			"publish a release with a Linux binary, e.g. myapp-1.0.0-x86_64-linux.tar.gz")
 		r.SuggestedManifest = suggestManifest(repo, app, nil, "", m, found, nil)
+		r.Prompt = buildPrompt(r)
 		return r, nil
 	}
 	r.add(CheckOK, "Release", rel.Tag, "")
@@ -378,6 +385,8 @@ func (ix *Indexer) Check(ctx context.Context, name string, override *string) (*R
 		}
 	}
 	r.SuggestedManifest = suggestManifest(repo, app, rel, goarch, m, found, execs)
+	r.Executables = execs
+	r.Prompt = buildPrompt(r)
 	return r, nil
 }
 
