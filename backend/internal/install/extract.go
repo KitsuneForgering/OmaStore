@@ -228,7 +228,7 @@ func (x *extractor) extractTar(r io.Reader) error {
 			if err := os.MkdirAll(p, 0o755); err != nil {
 				return err
 			}
-		case tar.TypeReg, tar.TypeRegA:
+		case tar.TypeReg:
 			if err := x.writeFile(p, tr, fs.FileMode(h.Mode)); err != nil {
 				return fmt.Errorf("extract %s: %w", h.Name, err)
 			}

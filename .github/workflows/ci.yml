@@ -15,7 +15,7 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
-      - run: make fmt-check vet
+      - run: make fmt-check vet staticcheck vulncheck
 
   # Without -race the timing changes, and it has already exposed bugs that -race hid.
   test:
