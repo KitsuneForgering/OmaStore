@@ -6,6 +6,8 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-05
+
 ### Changed
 
 - One rule (`install.Admit`) decides what is installable for indexing,
@@ -14,6 +16,11 @@ All notable changes to OmaStore are listed here. The format follows
   reprocessed.
 - Install and update verify the build attestation again before downloading
   when provenance is required (the index-time result is no longer trusted).
+- CI and `make check` now run staticcheck, and CI also runs govulncheck
+  (`make staticcheck`, `make vulncheck`). Tar extraction no longer lists the
+  deprecated `TypeRegA`, which Go's reader already maps to `TypeReg`.
+- Go dependencies updated, including sigstore-go 1.4.1, klauspost/compress
+  1.20.5 and golang.org/x/image 0.48.0.
 
 ### Added
 
@@ -24,9 +31,6 @@ All notable changes to OmaStore are listed here. The format follows
   repository, from the facts it confirmed: `omastore check --prompt`, the
   `prompt` field of `author.check` (protocol 7) and a copy button on the
   Publish page.
-- CI and `make check` now run staticcheck, and CI also runs govulncheck
-  (`make staticcheck`, `make vulncheck`). Tar extraction no longer lists the
-  deprecated `TypeRegA`, which Go's reader already maps to `TypeReg`.
 
 ## [0.8.1] - 2026-12-01
 
@@ -412,7 +416,8 @@ First public release.
 - `install.sh`, `omastore-bin` PKGBUILD, reproducible release tarball with
   build provenance attestation, and optional systemd socket and daily timer.
 
-[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.0...v0.7.1
