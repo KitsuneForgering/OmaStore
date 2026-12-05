@@ -105,6 +105,9 @@ Two processes with separate responsibilities:
 5. Record the installation in SQLite (version, created paths) to allow updates and clean uninstallation.
 
 Rules:
+- Nothing beyond `omastore.toml` itself is mandatory for authors. `strict = true` is their opt-in: declared
+  `asset`/`exec` with no fallback and a verified build attestation. One rule (`install.Admit`) for index, check
+  and install.
 - Never execute the downloaded binary during installation.
 - Guard against path traversal when extracting files (zip slip) and against symlinks leaving the destination directory.
 - Escape every field coming from the repository before writing it into the `.desktop`.

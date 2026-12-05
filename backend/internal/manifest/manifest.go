@@ -40,6 +40,10 @@ type Manifest struct {
 	Icon        string   `toml:"icon" json:"icon,omitempty"`
 	Screenshots []string `toml:"screenshots" json:"screenshots,omitempty"`
 	Terminal    *bool    `toml:"terminal" json:"terminal,omitempty"`
+	// Strict is the author's opt-in to no guessing: asset and exec must be
+	// declared for the architecture and be right, and the file must have
+	// verified build provenance. Off by default.
+	Strict bool `toml:"strict" json:"strict,omitempty"`
 	// Linux maps an architecture (x86_64, aarch64 or the synonyms amd64,
 	// arm64) to that architecture's asset and executable.
 	Linux map[string]Target `toml:"linux" json:"linux,omitempty"`
@@ -384,6 +388,9 @@ func (m *Manifest) sanitize() []Problem {
 		targets[arch] = t
 	}
 	m.Linux = targets
+	if m.Strict && m.Kind == KindApp && !m.DeclaresTarget() {
+		warnf("strict", "no [linux.<arch>] declares both asset and exec: with strict the app is not installable")
+	}
 	if len(m.Linux) == 0 {
 		m.Linux = nil
 	}
@@ -454,10 +461,27 @@ func (m *Manifest) Target(goarch string) (Target, bool) {
 	return t, ok
 }
 
+// IsStrict reports whether the author opted into strict mode.
+func (m *Manifest) IsStrict() bool { return m != nil && m.Strict }
+
+// DeclaresTarget reports whether some architecture declares both the release
+// asset and the executable, which strict mode needs.
+func (m *Manifest) DeclaresTarget() bool {
+	if m == nil {
+		return false
+	}
+	for _, t := range m.Linux {
+		if t.Asset != "" && t.Exec != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // Empty reports whether the manifest declares nothing.
 func (m *Manifest) Empty() bool {
 	return m == nil || ((m.Kind == "" || m.Kind == KindApp) && m.Name == "" && m.Summary == "" && len(m.Categories) == 0 && m.Icon == "" &&
-		len(m.Screenshots) == 0 && m.Terminal == nil && len(m.Linux) == 0 && len(m.Services) == 0)
+		len(m.Screenshots) == 0 && m.Terminal == nil && !m.Strict && len(m.Linux) == 0 && len(m.Services) == 0)
 }
 
 var rePlaceholder = regexp.MustCompile(`\{[^}]*\}`)

@@ -152,6 +152,9 @@ type CheckReport struct {
 	Tag               string      `json:"tag"`
 	Checks            []CheckItem `json:"checks"`
 	SuggestedManifest string      `json:"suggestedManifest"`
+	// Prompt is a prompt for a coding agent that adapts the repository
+	// (empty when there is nothing to fix).
+	Prompt string `json:"prompt"`
 	// LocalManifest: the author's unpublished manifest was tested; compatible
 	// then means compatible once it is pushed.
 	LocalManifest bool `json:"localManifest"`
@@ -202,7 +205,7 @@ func toDeps(repo string, r sysdeps.Report, pacman bool) DepsReport {
 func toReport(r *index.Report) CheckReport {
 	out := CheckReport{Repo: r.Repo, Compatible: r.Compatible(), Name: r.Name, Summary: r.Summary,
 		Category: r.Category, IconURL: r.IconURL, Screenshots: nonNil(r.Screenshots), Tag: r.Tag,
-		Checks: []CheckItem{}, SuggestedManifest: r.SuggestedManifest, LocalManifest: r.LocalManifest}
+		Checks: []CheckItem{}, SuggestedManifest: r.SuggestedManifest, Prompt: r.Prompt, LocalManifest: r.LocalManifest}
 	for _, c := range r.Checks {
 		out.Checks = append(out.Checks, CheckItem{Status: c.Status, Item: c.Item, Detail: c.Detail, Fix: c.Fix})
 	}

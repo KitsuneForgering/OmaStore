@@ -722,7 +722,8 @@ private slots:
                     {"checks", QJsonArray{
                         QJsonObject{{"status", "fail"}, {"item", "omastore.toml"}, {"detail", "missing"}, {"fix", "add it"}},
                         QJsonObject{{"status", "ok"}, {"item", "Release"}, {"detail", "v1.0.0"}, {"fix", ""}}}},
-                    {"suggestedManifest", "kind = \"app\"\n"}}}};
+                    {"suggestedManifest", "kind = \"app\"\n"},
+                    {"prompt", "Get demo/app ready for OmaStore.\n"}}}};
             }
             if (method == "index.start")
                 return {{"result", QJsonObject{{"id", "j1"}, {"state", "running"}}}};
@@ -781,7 +782,8 @@ private slots:
         auto *report = window->findChild<QQuickItem *>("checkReport");
         auto *verdict = window->findChild<QQuickItem *>("checkVerdict");
         auto *manifest = window->findChild<QQuickItem *>("suggestedManifest");
-        QVERIFY(content && report && verdict && manifest);
+        auto *agentPrompt = window->findChild<QQuickItem *>("agentPrompt");
+        QVERIFY(content && report && verdict && manifest && agentPrompt);
         QTRY_VERIFY(content->isVisible());
         QVERIFY(!invite->isVisible());
         QTRY_VERIFY(report->isVisible());
@@ -789,6 +791,8 @@ private slots:
         QCOMPARE(verdict->property("text").toString(), QStringLiteral("demo/app is not in the store yet"));
         QVERIFY(manifest->isVisible());
         QCOMPARE(manifest->property("text").toString(), QStringLiteral("kind = \"app\"\n"));
+        QVERIFY(agentPrompt->isVisible());
+        QCOMPARE(agentPrompt->property("text").toString(), QStringLiteral("Get demo/app ready for OmaStore.\n"));
         QVERIFY(content->width() <= 880);
         QVERIFY(content->mapToItem(window->contentItem(), QPointF{}).x() + content->width() <= window->width());
     }

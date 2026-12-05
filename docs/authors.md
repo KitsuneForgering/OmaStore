@@ -198,6 +198,7 @@ name = "RAWmakase"                         # display name
 summary = "Free alternative to Lightroom"  # summary (up to 300 characters)
 categories = ["Graphics", "Photography"]   # freedesktop; the 1st main one becomes the category
 icon = "packaging/rawmakase.svg"           # PNG or SVG, path in the repository
+strict = false                             # true: no guessing (see "Strict mode")
 screenshots = ["docs/images/screenshot.png", "https://example.com/screen.png"]
 terminal = false                           # open in a terminal?
 
@@ -205,6 +206,23 @@ terminal = false                           # open in a terminal?
 asset = "rawmakase-{version}-x86_64-linux.tar.gz"   # {version} = tag without "v"; {tag}; *
 exec = "usr/bin/rawmakase"                 # executable inside the package ({version}/{tag} work here too)
 ```
+
+### Strict mode (optional)
+
+By default the store fills in what you leave out: it picks a release file and
+looks for the executable. With `strict = true` you turn the guessing off:
+
+- `asset` and `exec` must be declared for each architecture you ship;
+  otherwise the app is not installable there.
+- An `exec` that is not in the package makes the install fail, with no fallback.
+- The file must have a verified GitHub build attestation
+  (`actions/attest-build-provenance`), checked again at every install and
+  update, even for users who did not turn on *Install only apps with build
+  provenance*.
+
+An installed app that stops meeting its own strict manifest stays in
+**Installed** and can be uninstalled, but is not updated until it does.
+`omastore lint-manifest` and `omastore check` report what is missing.
 
 The catalog groups `Audio`, `Video`, and `AudioVideo` under **Audio/Video**.
 The original manifest categories are kept in the installed `.desktop` file.

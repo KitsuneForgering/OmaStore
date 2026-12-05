@@ -34,7 +34,7 @@ import (
 // changelog...):
 // repositories stored with a lower version are reprocessed even without changes
 // on GitHub.
-const Version = 16
+const Version = 17
 
 // ErrPartial means some repositories failed; successful changes were retained.
 var ErrPartial = errors.New("catalog refresh incomplete")
@@ -1027,7 +1027,7 @@ func (ix *Indexer) extract(ctx context.Context, repo *github.Repo, sha string, r
 	}
 
 	assets := releaseAssets(rel, m)
-	_, app.Installable = install.SelectAsset(assets, ix.goarch(), m)
+	app.Installable = install.Admit(m, assets, ix.goarch()).Admitted
 	if err := ix.attest(ctx, name, assets, m); err != nil {
 		return app, nil, err
 	}

@@ -8,6 +8,22 @@ All notable changes to OmaStore are listed here. The format follows
 
 ### Changed
 
+- One rule (`install.Admit`) decides what is installable for indexing,
+  snapshot import, `omastore check` and install/update; install evaluates it
+  again on current data. `index.Version` is now 17, so stored repositories are
+  reprocessed.
+- Install and update verify the build attestation again before downloading
+  when provenance is required (the index-time result is no longer trusted).
+
+### Added
+
+- **Strict mode** for authors: `strict = true` in `omastore.toml` requires a
+  declared `asset` and `exec` (no fallback) and a verified build attestation.
+  Off by default; apps without it work as before.
+- `omastore check` builds a prompt for a coding agent that adapts the
+  repository, from the facts it confirmed: `omastore check --prompt`, the
+  `prompt` field of `author.check` (protocol 7) and a copy button on the
+  Publish page.
 - CI and `make check` now run staticcheck, and CI also runs govulncheck
   (`make staticcheck`, `make vulncheck`). Tar extraction no longer lists the
   deprecated `TypeRegA`, which Go's reader already maps to `TypeReg`.

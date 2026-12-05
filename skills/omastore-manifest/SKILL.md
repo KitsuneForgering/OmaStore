@@ -12,6 +12,10 @@ whatever is not declared the store infers on its own. The manifest exists to
 declare what the inference would get wrong — icon, executable, which release
 file to install.
 
+`strict = true` turns all guessing off (declared `asset`/`exec` and a verified
+build attestation become required). It is the author's decision: never add it
+unless they ask.
+
 The full specification is in `references/spec.md`. Read it before writing
 fields you do not know by heart.
 

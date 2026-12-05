@@ -381,6 +381,20 @@ Page {
                         text: page.report.suggestedManifest || ""
                     }
                 }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: !!page.report.prompt
+                    spacing: theme.spaceS
+                    Heading { text: qsTr("Have a coding agent fix it") }
+                    Body {
+                        text: qsTr("Paste this into Claude Code, Codex, OpenCode or another coding agent, inside your app's project. It lists only what the check confirmed and tells the agent not to guess paths or build steps.")
+                    }
+                    Code {
+                        objectName: "agentPrompt"
+                        text: page.report.prompt || ""
+                    }
+                }
             }
 
             // How it works.

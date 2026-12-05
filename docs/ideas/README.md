@@ -9,7 +9,7 @@ stays in git; `TODO.md` also drops finished items).
 | File | Summary | Priority |
 |---|---|---|
 | [github-integration.md](github-integration.md) | Sign-in with device flow, sponsor button | medium |
-| [trust.md](trust.md) | Signatures, reputation signals and optional sandbox (provenance accepted: Phase 15) | medium |
+| [trust.md](trust.md) | Signatures, reputation signals and optional sandbox (provenance: author opt-in with `strict`) | medium |
 | [formats.md](formats.md) | `.deb`/`.rpm` and the limits of relocating packages into `$HOME` | medium |
 | [ux-frontend.md](ux-frontend.md) | Remaining shortcuts, `omastore://` links, pagination, i18n | medium |
 | [distribution.md](distribution.md) | Publish on the AUR; one owner for the store's installation | medium |

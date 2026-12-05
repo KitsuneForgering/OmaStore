@@ -1,0 +1,5 @@
+strict = true
+
+[linux.x86_64]
+asset = "tool-{version}-x86_64-linux.tar.gz"
+exec = "usr/bin/tool"

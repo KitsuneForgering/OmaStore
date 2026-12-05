@@ -23,6 +23,7 @@ import (
 	"github.com/KitsuneForgering/OmaStore/backend/internal/asset"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/flock"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/manifest"
+	"github.com/KitsuneForgering/OmaStore/backend/internal/provenance"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/store"
 	"github.com/KitsuneForgering/OmaStore/backend/internal/xdg"
 )
@@ -677,6 +678,26 @@ func TestUnverifiedNeedsConsent(t *testing.T) {
 
 // With provenance required, a file without it is refused before any
 // download, even with the consent to skip the checksum.
+type fakeAttest struct {
+	bundles [][]byte
+	err     error
+	calls   int
+}
+
+func (f *fakeAttest) Attestations(context.Context, string, string) ([][]byte, error) {
+	f.calls++
+	return f.bundles, f.err
+}
+
+type fakeVerifier struct{ ok bool }
+
+func (f fakeVerifier) Verify([]byte, string, string) (provenance.Result, error) {
+	if !f.ok {
+		return provenance.Result{}, provenance.ErrNotVerified
+	}
+	return provenance.Result{Workflow: ".github/workflows/release.yml", Ref: "refs/tags/v1", Commit: "c"}, nil
+}
+
 func TestRequireProvenance(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
@@ -684,6 +705,10 @@ func TestRequireProvenance(t *testing.T) {
 	if err := e.st.SetSetting(ctx, store.SettingRequireProvenance, "on"); err != nil {
 		t.Fatal(err)
 	}
+	att := &fakeAttest{}
+	e.in.Attestations, e.in.Provenance = att, fakeVerifier{ok: true}
+
+	// No attestation exists now: refused before any download.
 	hits := e.hits.Load()
 	if _, err := e.in.Install(ctx, "acme/omaphoto", Options{AllowUnverified: true}); !errors.Is(err, ErrNoProvenance) {
 		t.Fatalf("install without provenance: %v", err)
@@ -693,13 +718,38 @@ func TestRequireProvenance(t *testing.T) {
 	}
 	assertClean(t, e)
 
+	// The index-time result is not trusted: a stored attestation that no
+	// longer verifies is refused.
 	d, _ := e.st.GetApp(ctx, "acme/omaphoto")
 	d.Assets[0].Provenance = `{"workflow":".github/workflows/release.yml","ref":"refs/tags/v1","commit":"c"}`
 	if err := e.st.SaveIndexed(ctx, d.Repo, d.App, d.Assets); err != nil {
 		t.Fatal(err)
 	}
+	att.bundles = [][]byte{[]byte("{}")}
+	e.in.Provenance = fakeVerifier{ok: false}
+	if _, err := e.in.Install(ctx, "acme/omaphoto", Options{}); !errors.Is(err, ErrNoProvenance) {
+		t.Fatalf("stale stored provenance: %v", err)
+	}
+
+	// An attestation published after indexing is found at install time.
+	d.Assets[0].Provenance = ""
+	e.st.SaveIndexed(ctx, d.Repo, d.App, d.Assets)
+	e.in.Provenance = fakeVerifier{ok: true}
 	if _, err := e.in.Install(ctx, "acme/omaphoto", Options{}); err != nil {
-		t.Fatalf("install with provenance: %v", err)
+		t.Fatalf("install with a fresh attestation: %v", err)
+	}
+
+	// The check could not run (offline): refused while required.
+	att.err = errors.New("offline")
+	e.publish(t, "v2", appTarGz(t, "2"), asset.FormatTarGz, true)
+	if _, err := e.in.Update(ctx, "acme/omaphoto", Options{}); err == nil || errors.Is(err, ErrNoProvenance) {
+		t.Fatalf("update while the check cannot run: %v", err)
+	}
+
+	// Not required: an unverifiable file installs anyway.
+	e.st.SetSetting(ctx, store.SettingRequireProvenance, "off")
+	if _, err := e.in.Update(ctx, "acme/omaphoto", Options{}); err != nil {
+		t.Fatalf("update with the requirement off: %v", err)
 	}
 }
 
