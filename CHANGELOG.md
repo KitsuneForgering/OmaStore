@@ -6,6 +6,12 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- CI and `make check` now run staticcheck, and CI also runs govulncheck
+  (`make staticcheck`, `make vulncheck`). Tar extraction no longer lists the
+  deprecated `TypeRegA`, which Go's reader already maps to `TypeReg`.
+
 ## [0.8.1] - 2026-12-01
 
 ### Fixed

@@ -37,7 +37,7 @@ GOLDFLAGS ?=
 
 .DEFAULT_GOAL := all
 .PHONY: all help build backend frontend test test-backend test-frontend check-qt-floor check \
-        vet fmt fmt-check tidy run run-daemon run-gui clean check-cmake install uninstall release dist \
+        vet staticcheck vulncheck fmt fmt-check tidy run run-daemon run-gui clean check-cmake install uninstall release dist \
         pkgbuild-bin test-skills test-installer translations
 
 all: build ## Build backend and frontend
@@ -64,6 +64,15 @@ test-backend: ## Backend tests (TESTFLAGS='-run X ./pkg' to filter)
 
 vet: ## go vet
 	cd $(BACKEND) && $(GO) vet ./...
+
+STATICCHECK ?= honnef.co/go/tools/cmd/staticcheck@v0.8.2
+GOVULNCHECK ?= golang.org/x/vuln/cmd/govulncheck@v1.10.0
+
+staticcheck: ## staticcheck (downloads the pinned version on first use)
+	cd $(BACKEND) && $(GO) run $(STATICCHECK) ./...
+
+vulncheck: ## govulncheck: known vulnerabilities in the code we actually call (needs network)
+	cd $(BACKEND) && $(GO) run $(GOVULNCHECK) ./...
 
 fmt: ## Format the Go code
 	cd $(BACKEND) && gofmt -w .
@@ -232,7 +241,7 @@ test-installer: ## Simulated local installation, no network
 
 test: test-backend test-frontend test-skills test-installer ## All tests
 
-check: fmt-check vet test-backend test-installer ## What the backend CI runs
+check: fmt-check vet staticcheck test-backend test-installer ## What the backend CI runs
 
 clean: ## Remove build artifacts
 	rm -rf $(BIN) $(BUILD_DIR) $(RELEASE_DIR) $(DIST_DIR)
