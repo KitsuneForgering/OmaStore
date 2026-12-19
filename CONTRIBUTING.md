@@ -20,7 +20,7 @@ For security problems, do not open a public issue: see [SECURITY.md](SECURITY.md
 
 ## Development setup
 
-Requirements: Go 1.27+, a C compiler (CGO, for SQLite), Qt 6.5+
+Requirements: Go 1.27.3+, a C compiler (CGO, for SQLite), Qt 6.5+
 (`qt6-base`, `qt6-declarative`, `qt6-svg`; `qt6-tools` for the translations),
 CMake and Ninja. On Arch/Omarchy:
 

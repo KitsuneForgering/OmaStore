@@ -6,6 +6,11 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Building now requires Go 1.27.3 or later.
+- Updated Go dependencies, including go-git, SQLite, compression, Sigstore and YAML.
+
 ## [0.9.0] - 2026-12-05
 
 ### Changed
