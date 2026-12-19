@@ -1,6 +1,7 @@
 ---
 name: omastore-release
-description: Sets up GitHub releases that OmaStore can install: a tag-triggered GitHub Actions workflow that builds the app for Linux (x86_64 and aarch64), packages it as <app>-<version>-<arch>-linux.tar.gz with checksums and publishes it to the release. Use it when the user wants the app to be installable through OmaStore/Omarchy, to publish Linux binaries, to automate releases, or when the store shows the app as "no Linux binary" — even if they only say "I want to publish a version".
+description: >-
+  Sets up GitHub releases that OmaStore can install: a tag-triggered GitHub Actions workflow that builds the app for Linux (x86_64 and aarch64), packages it as <app>-<version>-<arch>-linux.tar.gz with checksums and publishes it to the release. Use it when the user wants the app to be installable through OmaStore/Omarchy, to publish Linux binaries, to automate releases, or when the store shows the app as "no Linux binary" — even if they only say "I want to publish a version".
 ---
 
 # Releases installable by OmaStore

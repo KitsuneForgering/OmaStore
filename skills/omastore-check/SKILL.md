@@ -1,6 +1,7 @@
 ---
 name: omastore-check
-description: Audits whether a GitHub repository can be installed by OmaStore (the Omarchy app store) by running OmaStore itself in a temporary HOME: validates omastore.toml, indexes, checks release, architecture, checksum, icon and, optionally, really installs and uninstalls. Use it when the user asks whether the app "works on OmaStore", why it does not show up or does not install from the store, before publishing a release, or to review a project's compatibility with Omarchy.
+description: >-
+  Audits whether a GitHub repository can be installed by OmaStore (the Omarchy app store) by running OmaStore itself in a temporary HOME: validates omastore.toml, indexes, checks release, architecture, checksum, icon and, optionally, really installs and uninstalls. Use it when the user asks whether the app "works on OmaStore", why it does not show up or does not install from the store, before publishing a release, or to review a project's compatibility with Omarchy.
 ---
 
 # OmaStore compatibility audit

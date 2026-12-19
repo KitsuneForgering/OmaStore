@@ -224,7 +224,8 @@ pkgbuild-bin: ## Generate packaging/arch-bin/PKGBUILD from both tarballs' sums i
 
 # --- Aggregates -------------------------------------------------------------
 
-test-skills: $(BIN)/omastore ## The skills' Python validator == omastore lint-manifest
+test-skills: $(BIN)/omastore ## Check skill frontmatter and compare manifest validators
+	cd $(BACKEND) && $(GO) test ./internal/skills
 	python3 skills/tests/compare_validators.py $(BIN)/omastore
 
 translations: ## Refresh frontend/i18n/*.ts with the interface's current strings
