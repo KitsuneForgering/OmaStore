@@ -5,7 +5,7 @@ go 1.27.3
 toolchain go1.27.5
 
 require (
-	github.com/go-git/go-git/v5 v5.19.4
+	github.com/go-git/go-git/v5 v5.19.5
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/google/go-github/v92 v92.0.0
 	github.com/klauspost/compress v1.21.0
