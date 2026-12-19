@@ -6,10 +6,20 @@ All notable changes to OmaStore are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Changed
 
-- Building now requires Go 1.27.3 or later.
+- Building now requires Go 1.27.3 or later (previously Go 1.27.0).
 - Updated Go dependencies, including go-git, SQLite, compression, Sigstore and YAML.
+
+### Fixed
+
+- Fixed invalid YAML frontmatter in the `omastore-check` and `omastore-release`
+  skills so agents can parse their descriptions. Added a regression test for all
+  bundled skill frontmatter.
+- Updated the build toolchain to Go 1.27.5 and `golang.org/x/net` to 0.65.0 to
+  address vulnerabilities reported by `govulncheck`.
 
 ## [0.9.0] - 2026-12-05
 
@@ -421,7 +431,8 @@ First public release.
 - `install.sh`, `omastore-bin` PKGBUILD, reproducible release tarball with
   build provenance attestation, and optional systemd socket and daily timer.
 
-[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/KitsuneForgering/OmaStore/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/KitsuneForgering/OmaStore/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/KitsuneForgering/OmaStore/compare/v0.7.1...v0.8.0
